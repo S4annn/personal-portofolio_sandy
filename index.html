@@ -217,7 +217,12 @@ body.lock{overflow:hidden}
 <style>
 .ab{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,6vw,80px);align-items:start;margin-top:44px}
 .pic{aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--chip);border:1px solid var(--line);position:relative}
-.pic svg{width:100%;height:100%;display:block}
+.pic{background:radial-gradient(circle,rgba(var(--dotrgb),.16) 1.4px,transparent 1.8px) 0 0/16px 16px,var(--chip)}
+.pic img{position:absolute;left:50%;bottom:0;width:88%;height:auto;max-height:94%;object-fit:contain;object-position:bottom;transform:translateX(-50%);transition:transform .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 20px 30px rgba(0,0,0,.12))}
+.pic:hover img{transform:translateX(-50%) scale(1.03)}
+.pdot{position:absolute;width:58%;aspect-ratio:1;border-radius:50%;background:var(--acc);left:21%;top:16%;opacity:.95;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.pic:hover .pdot{transform:scale(1.08)}
+.pic span{z-index:2}
 .pic span{position:absolute;left:14px;bottom:14px;background:var(--card);font-size:12.5px;padding:4px 10px;border-radius:999px;color:var(--mute)}
 .ab p{margin:0 0 18px;font-size:18px}
 .ab p:first-child{font:600 clamp(22px,2.4vw,27px)/1.4 "Inter Tight",sans-serif;color:var(--ink);letter-spacing:-.01em}
@@ -236,7 +241,7 @@ body.lock{overflow:hidden}
 <span class="eyebrow">Tentang</span>
 <h2 class="split">Senang membuat hal rumit terasa mudah.</h2>
 <div class="ab">
-<div class="pic rv"><svg viewBox="0 0 400 500" role="img" aria-label="Tempat foto profil"><rect width="400" height="500" fill="var(--chip)"/><circle cx="200" cy="200" r="72" fill="#0c0c0c"/><path d="M56 500c10-120 70-180 144-180s134 60 144 180z" fill="#0c0c0c"/><circle cx="318" cy="84" r="12" fill="#ff3b1f"/></svg><span>ganti dengan fotomu</span></div>
+<div class="pic rv"><i class="pdot" aria-hidden="true"></i><img src="img/sandy.webp" alt="Foto Sandy Teuku Pranata" width="270" height="453" loading="lazy" decoding="async"><span>Sandy Teuku Pranata · Yogyakarta</span></div>
 <div class="rv">
 <p>Halo, saya Sandy. Saya membangun aplikasi yang membantu orang menyelesaikan pekerjaannya dengan lebih cepat.</p>
 <p>Saat ini saya kuliah di jurusan Informatika, Universitas Mercu Buana Yogyakarta. Saya terbiasa mengerjakan proyek dari awal: memahami kebutuhan pengguna, merancang tampilan, menulis kode, sampai merilisnya.</p>
@@ -630,7 +635,7 @@ $('#thm').addEventListener('click',e=>setTheme(null,e.detail?e:null));
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(!localStorage.getItem('theme'))document.documentElement.dataset.theme=e.matches?'dark':'light'})}catch(_){}
 
 /* ===== recruiter summary, vcard, shortcuts ===== */
-function openSum(){$('#csbox').innerHTML=`<div class="cs-top"><span>Ringkasan 30 detik</span><div><button type="button" data-cs="x" aria-label="Tutup">✕</button></div></div><div class="cs-body"><span class="eyebrow">Untuk rekruter</span><h2>Sandy Teuku Pranata</h2><p class="sub">Mahasiswa Informatika semester 7 di Universitas Mercu Buana Yogyakarta. Membangun aplikasi web dan mobile dari riset pengguna sampai rilis.</p>
+function openSum(){$('#csbox').innerHTML=`<div class="cs-top"><span>Ringkasan 30 detik</span><div><button type="button" data-cs="x" aria-label="Tutup">✕</button></div></div><div class="cs-body"><div style="display:flex;align-items:center;gap:16px;margin-bottom:6px"><img src="img/sandy.webp" alt="" width="72" height="72" style="width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:top;background:var(--acc)"><div><span class="eyebrow" style="margin:0 0 4px">Untuk rekruter</span><h2>Sandy Teuku Pranata</h2></div></div><p class="sub">Mahasiswa Informatika semester 7 di Universitas Mercu Buana Yogyakarta. Membangun aplikasi web dan mobile dari riset pengguna sampai rilis.</p>
   <dl class="sm-grid"><div><dt>Status</dt><dd>Terbuka untuk magang dan proyek lepas</dd></div><div><dt>Lokasi</dt><dd>Yogyakarta · bisa remote</dd></div><div><dt>Fokus</dt><dd>Web, mobile, dan AI</dd></div><div><dt>Stack utama</dt><dd>React, Next.js, Laravel, Flutter</dd></div></dl>
   <h3 style="font-size:18px;margin-bottom:6px">Sorotan</h3><ul class="sm-list">${PJ.slice(0,3).map((p,i)=>`<li><b style="color:var(--ink)">${p[1]}</b> · ${CS[i].res[0][0]} ${CS[i].res[0][1]}</li>`).join('')}</ul>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="mailto:${$('#addr').textContent}">Kirim email</a><button type="button" class="btn o" id="vc2">Simpan kontak</button><a class="btn o" href="#">Unduh CV</a></div><p class="note">Angka dan proyek di ringkasan ini masih contoh.</p></div>`;
