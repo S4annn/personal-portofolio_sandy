@@ -414,7 +414,7 @@ dialog::backdrop{background:rgba(12,12,12,.5);backdrop-filter:blur(4px)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const EN_D={
 "1 klik":"1 click","1 layar":"1 screen","1,2 dtk":"1.2 s","3 langkah":"3 steps","5 dtk":"5 s","−2 jam":"−2 hrs","1 tahun":"1 year",
-"Alat yang saya gunakan.":"Tools I use.","Berikutnya":"Next","Buka perintah cepat":"Open quick commands","Cari perintah":"Search commands","Dari ide sampai rilis.":"From idea to launch.","Filter proyek":"Filter projects","Foto Sandy Teuku Pranata":"Photo of Sandy Teuku Pranata","Ganti mode gelap atau terang":"Toggle dark or light mode","Ganti tema (T)":"Toggle theme (T)","Hal-hal yang saya pelajari.":"Things I've learned.","Hal-hal yang sudah saya bangun.":"Things I've built.","Kembali ke atas":"Back to top","Ketik perintah atau cari… (misal: proyek, email, CV)":"Type a command or search… (e.g. projects, email, CV)","Memuat portofolio":"Loading portfolio","Perintah cepat":"Quick commands","Perjalanan sejauh ini.":"The journey so far.","Ringkasan angka (contoh)":"Key numbers (sample)","Sebelumnya":"Previous","Senang membuat hal rumit terasa mudah.":"I like making complex things feel simple.","Studi kasus":"Case study","Tutup":"Close","Utama":"Main","Ganti bahasa":"Switch language",
+"Alat yang saya gunakan.":"Tools I use.","Berikutnya":"Next","Buka perintah cepat":"Open quick commands","Cari perintah":"Search commands","Dari ide sampai rilis.":"From idea to launch.","Filter proyek":"Filter projects","Foto Sandy Teuku Pranata":"Photo of Sandy Teuku Pranata","Ganti mode gelap atau terang":"Toggle dark or light mode","Ganti tema (T)":"Toggle theme (T)","Hal-hal yang saya pelajari.":"Things I've learned.","Hal-hal yang sudah saya bangun.":"Things I've built.","Kembali ke atas":"Back to top","Ketik perintah atau cari… (misal: proyek, email, CV)":"Type a command or search… (e.g. projects, email, CV)","Memuat portofolio":"Loading portfolio","Perintah cepat":"Quick commands","Perjalanan sejauh ini.":"The journey so far.","Ringkasan angka (contoh)":"Key numbers (sample)","Sebelumnya":"Previous","Senang membuat hal rumit terasa mudah.":"I like making complex things feel simple.","Studi kasus":"Case study","Tutup":"Close","Utama":"Main","Ganti bahasa":"Switch language","Ganti bahasa · Switch language":"Switch language · Ganti bahasa",
 "API dan basis data.":"APIs and databases.","Aksi":"Actions","Aktivitas coding setahun terakhir":"Coding activity, past year","Alat kerja":"Workflow","Angka dan proyek di ringkasan ini masih contoh.":"Numbers and projects in this summary are still samples.","Animasi antarmuka":"Interface animation","Antarmuka yang cepat dan rapi.":"Fast, clean interfaces.","Aplikasi Android dan iOS.":"Android and iOS apps.","Aplikasi kasir v2":"Point-of-sale app v2","Aplikasi mobile":"Mobile app",
 "Aplikasi pencatat keuangan pribadi yang hanya butuh satu ketukan untuk mencatat pengeluaran. Ringkasan mingguannya bisa dipahami dalam lima detik.":"A personal finance tracker that logs an expense in a single tap. Its weekly summary can be understood in five seconds.",
 "Aplikasi web":"Web app","Baca catatan →":"Read note →","Baca studi kasus →":"Read case study →","Bangun":"Build","Banyak":"More",
@@ -485,20 +485,27 @@ const EN_RX=[
 [/^(Des|Nov|Okt) (\d{4})$/,(m,a,b)=>`${{Des:'Dec',Nov:'Nov',Okt:'Oct'}[a]} ${b}`],
 [/^Catatan · (\w+) (\d{4}) · contoh$/,(m,a,b)=>`Note · ${{Des:'Dec',Nov:'Nov',Okt:'Oct'}[a]||a} ${b} · sample`]];
 
-const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='id'){localStorage.setItem('lang',q);return q}const l=localStorage.getItem('lang');if(l)return l;return /^(id|ms|jv|su)/i.test(navigator.language||'id')?'id':'en'}catch(_){return 'id'}})();
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='id'){localStorage.setItem('lang',q);return q}const l=localStorage.getItem('lang');if(l==='en'||l==='id')return l}catch(_){}return /^(id|ms|jv|su)/i.test(navigator.language||'id')?'id':'en'})();
 const TR=t=>{if(LANG!=='en'||!t)return t;const k=t.trim();if(!k)return t;let r=EN_D[k];
   if(r==null)for(const [rx,f] of EN_RX){if(rx.test(k)){r=k.replace(rx,f);break}}
   if(r==null&&k.includes(' · ')){const ps=k.split(' · '),tp=ps.map(x=>EN_D[x]??x);if(tp.some((x,i)=>x!==ps[i]))r=tp.join(' · ')}
   return r==null?t:t.replace(k,r)};
-if(LANG==='en'){document.documentElement.lang='en';document.title='Sandy Teuku Pranata · Software Developer';const md=document.querySelector('meta[name=description]');if(md)md.content='Portfolio of Sandy Teuku Pranata, software developer and Informatics student in Yogyakarta.';
-  const AT=['aria-label','placeholder','alt','title'];
-  const trEl=el=>{AT.forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(v){const n=TR(v);if(n!==v)el.setAttribute(a,n)}})};
-  const walk=root=>{if(root.nodeType===3){const n=TR(root.nodeValue);if(n!==root.nodeValue)root.nodeValue=n;return}if(root.nodeType!==1||/^(SCRIPT|STYLE)$/.test(root.tagName))return;trEl(root);root.querySelectorAll('[aria-label],[placeholder],[alt],[title]').forEach(trEl);
-    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,style')?2:1});let n;while(n=w.nextNode()){const v=TR(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}};
-  walk(document.body);
-  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else if(m.type==='attributes')trEl(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder','title','alt']});
-}
-const setLang=l=>{try{localStorage.setItem('lang',l);sessionStorage.setItem('intro16','1')}catch(_){}const u=new URL(location.href);u.searchParams.delete('lang');document.body.style.transition='opacity .25s';document.body.style.opacity='0';setTimeout(()=>location.replace(u.toString()),220)};
+const I18N=(()=>{const OT=new Map(),OA=new Map(),AT=['aria-label','placeholder','alt','title'];let mo=null;
+  const skip=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||e.closest('script,style,.split,[data-noi18n]')};
+  const trText=n=>{if(skip(n))return;const v=n.nodeValue,t=TR(v);if(t!==v){OT.set(n,v);n.nodeValue=t}};
+  const trEl=el=>{if(!el.getAttribute||el.closest('[data-noi18n]'))return;AT.forEach(a=>{const v=el.getAttribute(a);if(!v)return;const t=TR(v);if(t!==v){const o=OA.get(el)||{};o[a]=v;OA.set(el,o);el.setAttribute(a,t)}})};
+  const walk=root=>{if(root.nodeType===3)return trText(root);if(root.nodeType!==1||/^(SCRIPT|STYLE)$/.test(root.tagName))return;trEl(root);root.querySelectorAll('[aria-label],[placeholder],[alt],[title]').forEach(trEl);
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trText(n)};
+  const heads=()=>$$('.split').forEach(h=>{if(!h.dataset.id)h.dataset.id=h.getAttribute('aria-label')||h.textContent.trim();const txt=LANG==='en'?TR(h.dataset.id):h.dataset.id;h.setAttribute('aria-label',txt);
+    const sp=h.querySelectorAll('.sw');if(!sp.length){h.textContent=txt;return}h.innerHTML=txt.split(' ').map((w,i)=>`<span class="sw" aria-hidden="true"><span style="transition-delay:${i*60}ms">${w}</span></span>`).join(' ')});
+  const meta=()=>{const en=LANG==='en';document.documentElement.lang=en?'en':'id';const md=document.querySelector('meta[name=description]');if(md){md.dataset.id=md.dataset.id||md.content;md.content=en?'Portfolio of Sandy Teuku Pranata, software developer and Informatics student in Yogyakarta.':md.dataset.id}
+    const lb=document.getElementById('lng');if(lb){lb.textContent=en?'ID':'EN';lb.setAttribute('aria-label',en?'Ganti ke Bahasa Indonesia':'Switch to English');lb.title=en?'Bahasa Indonesia (L)':'English (L)'}};
+  const on=()=>{walk(document.body);heads();if(!mo){mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trEl(m.target);else m.addedNodes.forEach(walk)}})}
+    mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})};
+  const off=()=>{if(mo){mo.takeRecords();mo.disconnect()}OT.forEach((v,n)=>{if(n.isConnected)n.nodeValue=v});OT.clear();OA.forEach((o,el)=>{for(const a in o)el.setAttribute(a,o[a])});OA.clear();heads()};
+  return {init(){heads();if(LANG==='en')on();meta()},set(l){if(l===LANG)return;const was=LANG;LANG=l;if(was==='en')off();if(l==='en')on();meta();
+    try{localStorage.setItem('lang',l)}catch(_){}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(null,'',u)}}catch(_){}}}})();
+const setLang=l=>{const go=()=>I18N.set(l);if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(go);else go();setTimeout(()=>toast(l==='en'?'Language: English':'Bahasa: Indonesia'),80)};
 const DK=()=>document.documentElement.dataset.theme==='dark',INK=()=>DK()?'#f3f3f1':'#0c0c0c',DRGB=()=>DK()?'243,243,241':'12,12,12';
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -604,6 +611,7 @@ requestAnimationFrame(draw);
 const prog=$('#prog');const sp=()=>{const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?scrollY/h:0})`};addEventListener('scroll',sp,{passive:true});sp();
 /* ===== split headings ===== */
 $$('.split').forEach(h=>{const ws=h.textContent.split(' ');h.setAttribute('aria-label',h.textContent);h.innerHTML=ws.map((w,i)=>`<span class="sw" aria-hidden="true"><span style="transition-delay:${i*60}ms">${w}</span></span>`).join(' ');
+I18N.init();
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){h.classList.add('in');o.disconnect()}},{threshold:.4}).observe(h)});
 /* ===== intro ===== */
 {
@@ -743,7 +751,7 @@ const kpd=$('#kpd'),kin=$('#kin'),kl=$('#klist');const mac=/Mac|iPhone|iPad/.tes
 const go=id=>()=>document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'});
 const CMD=[['Navigasi','Ke atas','top',go('top')],['Navigasi','Proyek','proyek',go('proyek')],['Navigasi','Cara kerja','proses',go('proses')],['Navigasi','Tentang','tentang',go('tentang')],['Navigasi','Keahlian','keahlian',go('keahlian')],['Navigasi','Pengalaman','pengalaman',go('pengalaman')],['Navigasi','Catatan','catatan',go('catatan')],['Navigasi','Kontak','kontak',go('kontak')],
 ...PJ.map((p,i)=>['Proyek','Studi kasus: '+p[1],p[2],()=>openCS(i)]),...NT.map((n,i)=>['Catatan',n[0],'tulisan',()=>openNote(i)]),
-['Aksi','Salin email','sandyteukupranataa15@gmail.com',async()=>{try{await navigator.clipboard.writeText($('#addr').textContent);toast('Email disalin ✓')}catch(_){toast($('#addr').textContent)}}],['Aksi','Ganti mode gelap/terang','tema · T',()=>setTheme()],['Aksi',LANG==='en'?'Ganti ke Bahasa Indonesia':'Switch to English','L',()=>setLang(LANG==='en'?'id':'en')],['Aksi','Ringkasan 30 detik','untuk rekruter',()=>openSum()],['Aksi','Simpan kontak','vCard',()=>vcard()],['Aksi','Pintasan keyboard','?',()=>openKeys()],['Aksi','Unduh CV','pdf',()=>toast('CV belum diunggah (contoh)')],['Aksi','Putar ulang intro','animasi',()=>{try{sessionStorage.removeItem('intro16')}catch(_){}location.reload()}]];
+['Aksi','Salin email','sandyteukupranataa15@gmail.com',async()=>{try{await navigator.clipboard.writeText($('#addr').textContent);toast('Email disalin ✓')}catch(_){toast($('#addr').textContent)}}],['Aksi','Ganti mode gelap/terang','tema · T',()=>setTheme()],['Aksi','Ganti bahasa · Switch language','L · English / Indonesia',()=>setLang(LANG==='en'?'id':'en')],['Aksi','Ringkasan 30 detik','untuk rekruter',()=>openSum()],['Aksi','Simpan kontak','vCard',()=>vcard()],['Aksi','Pintasan keyboard','?',()=>openKeys()],['Aksi','Unduh CV','pdf',()=>toast('CV belum diunggah (contoh)')],['Aksi','Putar ulang intro','animasi',()=>{try{sessionStorage.removeItem('intro16')}catch(_){}location.reload()}]];
 let kf=[],ks=0;
 function renderK(){const q=kin.value.toLowerCase().trim();kf=CMD.filter(c=>!q||(c[1]+' '+c[2]+' '+c[0]+' '+TR(c[1])+' '+TR(c[2])+' '+TR(c[0])).toLowerCase().includes(q));ks=Math.min(ks,Math.max(0,kf.length-1));let last='';
   kl.innerHTML=kf.length?kf.map((c,i)=>{const h=c[0]!==last?`<div class="h">${c[0]}</div>`:'';last=c[0];return h+`<li role="option" data-i="${i}" class="${i===ks?'on':''}" aria-selected="${i===ks}"><b>${c[1]}</b><span>${c[2]}</span></li>`}).join(''):'<li><b>Tidak ditemukan</b><span>coba kata lain</span></li>';
@@ -786,7 +794,7 @@ function setTheme(to,ev){const cur=DK()?'dark':'light',nx=to||(cur==='dark'?'lig
   if(!document.startViewTransition||still){apply();return}
   const b=$('#thm').getBoundingClientRect(),cx=ev?ev.clientX:b.left+b.width/2,cy=ev?ev.clientY:b.top+b.height/2,rr=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
   document.startViewTransition(apply).ready.then(()=>document.documentElement.animate({clipPath:[`circle(0 at ${cx}px ${cy}px)`,`circle(${rr}px at ${cx}px ${cy}px)`]},{duration:650,easing:'cubic-bezier(.6,0,.2,1)',pseudoElement:'::view-transition-new(root)'}))}
-{const lb=$('#lng');lb.textContent=LANG==='en'?'ID':'EN';lb.setAttribute('aria-label',LANG==='en'?'Ganti ke Bahasa Indonesia':'Switch to English');lb.title=LANG==='en'?'Bahasa Indonesia (L)':'English (L)';lb.lang=LANG==='en'?'id':'en';lb.onclick=()=>setLang(LANG==='en'?'id':'en')}
+$('#lng').onclick=()=>setLang(LANG==='en'?'id':'en');
 $('#thm').addEventListener('click',e=>setTheme(null,e.detail?e:null));
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(!localStorage.getItem('theme'))document.documentElement.dataset.theme=e.matches?'dark':'light'})}catch(_){}
 
