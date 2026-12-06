@@ -427,6 +427,25 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 .sk li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);flex:none}
 @media(max-width:960px){.skg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.skg{grid-template-columns:1fr}}
+/* pegboard */
+.skg.peg{gap:0;padding:30px 26px 40px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(circle,rgba(var(--dotrgb),.22) 2.3px,transparent 2.9px) 13px 13px/26px 26px,var(--card);box-shadow:inset 0 2px 10px rgba(0,0,0,.06)}
+.peg .pz{padding:0 18px;border-left:1px dashed var(--line)}.peg .pz:first-child{border-left:0}
+.pz-h{display:inline-flex;flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:8px}
+.pz-h b{font:700 11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.pz-h span{font-size:13px;color:var(--mute)}
+.peg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.peg .tag{position:relative;margin-top:30px;transform-origin:50% -18px;transform:rotate(var(--r))}
+.peg .tag::before{content:"";position:absolute;left:50%;top:-18px;width:1.5px;height:18px;margin-left:-.75px;background:rgba(var(--dotrgb),.45)}
+.peg .tag::after{content:"";position:absolute;left:50%;top:-23px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.peg .tag span{display:block;position:relative;padding:9px 14px 9px 26px;background:var(--bg);border:1px solid var(--line);border-radius:7px;font:600 14.5px Inter,sans-serif;color:var(--ink);box-shadow:0 6px 12px -8px rgba(0,0,0,.35);white-space:nowrap}
+.peg .tag span::before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;border:1.5px solid rgba(var(--dotrgb),.45)}
+.peg .tag:first-child span::before{background:var(--acc);border-color:var(--acc)}
+.peg.sway .tag{animation:pegsw 1.4s var(--d) cubic-bezier(.3,.6,.3,1) both}
+.peg .tag.hv{animation:pegsw 1s cubic-bezier(.3,.6,.3,1)}
+@keyframes pegsw{0%{transform:rotate(calc(var(--r) * 4))}30%{transform:rotate(calc(var(--r) * -2.2))}55%{transform:rotate(calc(var(--r) * 1.4))}78%{transform:rotate(calc(var(--r) * -.4))}100%{transform:rotate(var(--r))}}
+@media(max-width:960px){.peg .pz:nth-child(3){border-left:0}.peg .pz{margin-bottom:22px}}
+@media(max-width:520px){.skg.peg{grid-template-columns:1fr 1fr;gap:0 12px;padding:22px 16px 26px}.peg .pz{border-left:0;padding:0}.pz-h span{display:none}.peg .tag span{font-size:13px;padding:8px 11px 8px 22px}.peg .tag span::before{left:8px}}
+@media(prefers-reduced-motion:reduce){.peg.sway .tag,.peg .tag.hv{animation:none}}
 </style>
 <section id="keahlian" style="background:var(--band);border-block:1px solid var(--line)"><div class="wrap">
 <span class="eyebrow">Keahlian</span>
@@ -726,7 +745,9 @@ $('#pgrid').innerHTML=PJ.map((p,pi)=>`<article class="pc rv wide${pi%2?' flip':'
 
 /* skills */
 const SK=[['Frontend','Antarmuka yang cepat dan rapi.',['React','Next.js','TypeScript','Tailwind CSS']],['Backend','API dan basis data.',['Laravel','Node.js','MySQL','PostgreSQL']],['Mobile','Aplikasi Android dan iOS.',['Flutter','Dart','Firebase']],['Alat kerja','Kolaborasi dan desain.',['Git & GitHub','Figma','Docker','Linux']]];
-$('#skg').innerHTML=SK.map(s=>`<div class="sk rv"><h3>${s[0]}</h3><p>${s[1]}</p><ul>${s[2].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('');
+$('#skg').classList.add('peg');$('#skg').innerHTML=SK.map((s,i)=>`<div class="pz"><div class="pz-h"><b>${s[0]}</b><span>${s[1]}</span></div><ul>${s[2].map((t,j)=>`<li class="tag" style="--r:${[-2.5,1.8,-1.2,2.6,-1.8][(i+j)%5]}deg;--d:${(i*4+j)*70}ms"><span>${t}</span></li>`).join('')}</ul></div>`).join('');
+{const pg=$('#skg');if(!still)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();pg.classList.add('sway')}},{threshold:.35}).observe(pg);
+  pg.addEventListener('pointerover',e=>{const t=e.target.closest('.tag');if(!t||still||t.classList.contains('hv'))return;t.classList.add('hv');blip(720+Math.random()*200,.05,'triangle',.025);setTimeout(()=>t.classList.remove('hv'),900)})}
 
 
 /* ===== background dot field ===== */
