@@ -10,17 +10,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@800;900&display=swap">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(_){}</script>
 <style>
-:root{--bg:#fafafa;--ink:#0c0c0c;--mute:#5f6168;--line:#e6e6e6;--acc:#ff3b1f}
-html[data-theme=dark]{--bg:#0b0b0c;--ink:#f3f3f1;--mute:#8f9198;--line:#26272b;color-scheme:dark}
+:root{--bg:#fafafa;--ink:#0c0c0c;--mute:#5f6168;--line:#e2e2e0;--acc:#ff3b1f}
+html[data-theme=dark]{--bg:#0b0b0c;--ink:#f3f3f1;--mute:#8f9198;--line:#2a2b2f;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;-webkit-font-smoothing:antialiased}
 header,footer{max-width:1120px;width:100%;margin:0 auto;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
 .logo{font:800 18px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}.logo b{color:var(--acc)}
 main{max-width:1120px;width:100%;margin:0 auto;padding:0 max(5vw,20px);display:flex;flex-direction:column;justify-content:center}
-.stage{position:relative;height:clamp(180px,32vw,360px);cursor:crosshair;touch-action:pan-y}
+.board{position:relative;height:clamp(220px,36vw,380px);border-radius:18px;outline:none;touch-action:none;cursor:pointer}
+.board:focus-visible{outline:none;box-shadow:0 0 0 2px var(--acc)}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-h1{font:800 clamp(30px,4.6vw,52px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:22px 0 10px}
-p{margin:0;color:var(--mute);max-width:46ch;font-size:18px}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font:600 12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hud b{color:var(--acc)}
+.msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:700 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.msg.hide{opacity:0}
+h1{font:800 clamp(30px,4.6vw,52px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:26px 0 10px}
+p{margin:0;color:var(--mute);max-width:50ch;font-size:18px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;text-decoration:none;border:1.5px solid var(--ink)}
 .btn:hover{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -31,29 +36,49 @@ p{margin:0;color:var(--mute);max-width:46ch;font-size:18px}
 <body>
 <header><a class="logo" href="/">Sandy<b>.</b></a><span data-en="Error 404">Galat 404</span></header>
 <main>
-<div class="stage" id="stage" aria-hidden="true"><canvas id="c"></canvas></div>
-<h1 data-en="This page scattered.">Halaman ini sudah buyar.</h1>
-<p data-en="The page you're looking for doesn't exist or has moved. Try going back home, or move your cursor over the dots above.">Halaman yang kamu cari tidak ada atau sudah dipindahkan. Coba kembali ke beranda, atau gerakkan kursor ke titik-titik di atas.</p>
+<div class="board" id="board" tabindex="0" role="application" aria-label="Permainan ular: makan semua titik angka 404. Gunakan tombol panah." data-en-label="Snake game: eat every dot of the 404. Use the arrow keys."><canvas id="c"></canvas><div class="msg" id="msg"></div></div>
+<div class="hud"><span data-en="Eat the 404 · arrows / WASD / swipe">Makan 404-nya · panah / WASD / geser</span><span><span data-en="Eaten">Dimakan</span> <b id="sc">0</b>/<span id="tot">0</span> · <span data-en="Best">Terbaik</span> <b id="best">0</b></span></div>
+<h1 data-en="This page doesn't exist.">Halaman ini tidak ada.</h1>
+<p data-en="The page you're looking for is gone or has moved. While you're here, the snake is hungry.">Halaman yang kamu cari tidak ada atau sudah dipindahkan. Selagi di sini, ularnya sedang lapar.</p>
 <div class="row"><a class="btn" href="/" data-en="Back to home">Kembali ke beranda</a><a class="btn o" href="/#proyek" data-en="View projects">Lihat proyek</a><a class="btn o" href="/#kontak" data-en="Contact me">Hubungi saya</a></div>
 </main>
 <footer><span>© 2026 Sandy Teuku Pranata</span><span>sandyytp-portofolio.my.id</span></footer>
 <script>
 {
 let en=false;try{en=localStorage.getItem('lang')==='en'||(!localStorage.getItem('lang')&&!/^(id|ms|jv|su)/i.test(navigator.language||'id'))}catch(_){}
-if(en){document.documentElement.lang='en';document.title='404 · Sandy Teuku Pranata';document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset.en)}
+if(en){document.documentElement.lang='en';document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset.en);const b=document.getElementById('board');b.setAttribute('aria-label',b.dataset.enLabel)}
+const T=en?{start:'Press an arrow key or tap to play',over:'Bumped! Space / tap to retry',win:'You ate the 404. Still no page, but you win.',pause:'Paused'}:{start:'Tekan panah atau ketuk untuk main',over:'Tabrakan! Spasi / ketuk untuk ulang',win:'404-nya habis dimakan. Halamannya tetap tidak ada, tapi kamu menang.',pause:'Jeda'};
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const st=document.getElementById('stage'),cv=document.getElementById('c'),x=cv.getContext('2d');let P=[],W,H,R,mx=-1e4,my=-1e4;
-const build=()=>{const D=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.clientHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);
-  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');let fs=H*1.15;c.font=`900 ${fs}px "Inter Tight",Arial,sans-serif`;const w=c.measureText('404').width;if(w>W)fs*=W/w;c.font=`900 ${fs}px "Inter Tight",Arial,sans-serif`;c.textBaseline='middle';c.fillText('404',0,H/2);const a4=c.measureText('4').width,a40=c.measureText('40').width;
-  const d=c.getImageData(0,0,W,H).data,g=W<600?6:9;R=g*.4;const old=P;P=[];for(let y=0;y<H;y+=g)for(let X=0;X<W;X+=g)if(d[(y*W+X)*4+3]>128){const p=old[P.length];P.push({hx:X,hy:y,x:p?p.x:Math.random()*W,y:p?p.y:Math.random()*H*2-H*.5,vx:0,vy:0,red:X>=a4&&X<a40})}if(still)P.forEach(p=>{p.x=p.hx;p.y=p.hy})};
-const ink=()=>getComputedStyle(document.body).color;let t=0;
-const f=()=>{t+=.02;x.clearRect(0,0,W,H);const k=ink(),rr=W<600?60:110;
-  for(const p of P){if(!still){const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<rr*rr){const d=Math.sqrt(d2)||1,s=(rr-d)/rr*5;p.vx+=dx/d*s;p.vy+=dy/d*s}
-      p.vx+=(p.hx+Math.sin(t+p.hy*.05)*1.2-p.x)*.06;p.vy+=(p.hy-p.y)*.06;p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy}
-    x.fillStyle=p.red?'#ff3b1f':k;x.beginPath();x.arc(p.x,p.y,R,0,6.283);x.fill()}
-  if(!still)requestAnimationFrame(f)};
-st.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});st.addEventListener('pointerleave',()=>{mx=my=-1e4});
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{build();f()});addEventListener('resize',build);
+const board=document.getElementById('board'),cv=document.getElementById('c'),x=cv.getContext('2d'),msg=document.getElementById('msg');
+const $sc=document.getElementById('sc'),$tot=document.getElementById('tot'),$best=document.getElementById('best');
+let best=0;try{best=+localStorage.getItem('snake404')||0}catch(_){}$best.textContent=best;
+/* angka 3x5 */
+const DG={'4':['1.1','1.1','111','..1','..1'],'0':['111','1.1','1.1','1.1','111']};
+let W,H,C,cols,rows,ox,oy,food,total,snake,dir,next,state='idle',eaten=0,acc=0,last=0,speed=105,burst=[];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function layout(){const D=Math.min(devicePixelRatio||1,2);W=board.clientWidth;H=board.clientHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);
+  C=Math.max(12,Math.min(26,Math.floor(Math.min(W/34,H/14))));cols=Math.floor(W/C);rows=Math.floor(H/C);ox=(W-cols*C)/2;oy=(H-rows*C)/2}
+function reset(){layout();food=new Set();const s=Math.max(1,Math.min(Math.floor((cols-6)/11),Math.floor((rows-4)/5)));const pw=11*s,ph=5*s,sx=Math.floor((cols-pw)/2),sy=Math.floor((rows-ph)/2);
+  '404'.split('').forEach((d,i)=>DG[d].forEach((r,ry)=>r.split('').forEach((ch,rx)=>{if(ch==='1')for(let a=0;a<s;a++)for(let b=0;b<s;b++)food.add((sx+i*4*s+rx*s+a)+','+(sy+ry*s+b))})));
+  total=food.size;$tot.textContent=total;eaten=0;$sc.textContent=0;
+  const y=rows-2;snake=[[4,y],[3,y],[2,y],[1,y]].filter(p=>!food.has(p+''));dir=[1,0];next=[1,0];state='idle';show(T.start)}
+function show(t){msg.textContent=t;msg.classList.toggle('hide',!t)}
+function turn(d){if(state==='over'||state==='win'){reset();return}if(state==='idle'){state='run';show('')}if(d&&!(d[0]===-dir[0]&&d[1]===-dir[1]))next=d}
+function step(){dir=next;const h=snake[0],n=[h[0]+dir[0],h[1]+dir[1]];
+  if(n[0]<0||n[1]<0||n[0]>=cols||n[1]>=rows||snake.some(p=>p[0]===n[0]&&p[1]===n[1])){state='over';snake.forEach(p=>burst.push({x:ox+p[0]*C+C/2,y:oy+p[1]*C+C/2,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,l:1}));show(T.over);return}
+  snake.unshift(n);const k=n+'';if(food.has(k)){food.delete(k);eaten++;$sc.textContent=eaten;if(eaten>best){best=eaten;$best.textContent=best;try{localStorage.setItem('snake404',best)}catch(_){}}if(!food.size){state='win';show(T.win)}}else snake.pop()}
+function draw(){const ink=css('--ink'),line=css('--line'),acc=css('--acc');x.clearRect(0,0,W,H);
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){x.fillStyle=line;x.beginPath();x.arc(ox+i*C+C/2,oy+j*C+C/2,C*.1,0,6.283);x.fill()}
+  x.fillStyle=ink;food.forEach(k=>{const [i,j]=k.split(',').map(Number);x.beginPath();x.arc(ox+i*C+C/2,oy+j*C+C/2,C*.36,0,6.283);x.fill()});
+  if(state!=='over')snake.forEach((p,i)=>{x.fillStyle=acc;x.globalAlpha=i?Math.max(.45,1-i*.03):1;x.beginPath();x.arc(ox+p[0]*C+C/2,oy+p[1]*C+C/2,C*(i?.38:.46),0,6.283);x.fill()});x.globalAlpha=1;
+  burst=burst.filter(b=>(b.l-=.02)>0);burst.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vx*=.95;b.vy*=.95;x.globalAlpha=b.l;x.fillStyle=acc;x.beginPath();x.arc(b.x,b.y,C*.32,0,6.283);x.fill()});x.globalAlpha=1}
+function loop(t){const dt=t-(last||t);last=t;if(state==='run'){acc+=dt;while(acc>=speed&&state==='run'){acc-=speed;step()}}else acc=0;draw();requestAnimationFrame(loop)}
+const K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+addEventListener('keydown',e=>{const d=K[e.key]||K[e.key.toLowerCase()];if(d){e.preventDefault();turn(d)}else if(e.key===' '&&document.activeElement===board||e.key===' '&&state!=='run'&&!/^(A|BUTTON)$/.test(document.activeElement.tagName)){e.preventDefault();turn(null)}});
+let sx0=0,sy0=0;board.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;board.focus({preventScroll:true})});
+board.addEventListener('pointerup',e=>{const dx=e.clientX-sx0,dy=e.clientY-sy0;if(Math.max(Math.abs(dx),Math.abs(dy))<24){turn(null);return}turn(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])});
+addEventListener('resize',()=>{if(state!=='run')reset()});
+reset();if(still)speed=160;requestAnimationFrame(loop);
 }
 </script>
 </body>
