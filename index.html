@@ -320,7 +320,7 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
 .pc:hover{transform:translateY(-4px);box-shadow:0 20px 40px -20px rgba(0,0,0,.18)}
 .pc .shot{aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line)}
-.pc .shot svg,.pc .shot img{width:100%;height:100%;display:block;object-fit:cover;object-position:top left;transition:transform .6s}.pc.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.pc.flip .shot{order:2;border-right:0;border-left:1px solid var(--line)}.cs-hero img,.cs-gal img{width:100%;height:100%;display:block;object-fit:cover;object-position:top left}.cs-feat{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cs-feat b{font-size:18px!important;letter-spacing:-.01em!important}.cs-tech{margin:0;padding-left:20px;display:grid;gap:8px}@media(max-width:860px){.pc.flip .shot{order:0;border-left:0}.pgrid .pc.flip{grid-template-columns:1fr}}
+.pc .shot svg,.pc .shot img{width:100%;height:100%;display:block;object-fit:cover;object-position:top left;transition:transform .6s}.pc.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.pc.flip .shot{order:2;border-right:0;border-left:1px solid var(--line)}.cs-hero img,.cs-gal img{width:100%;height:100%;display:block;object-fit:cover;object-position:top left}.cs-feat{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cs-feat b{font-size:18px!important;letter-spacing:-.01em!important}.cs-tech{margin:0;padding-left:20px;display:grid;gap:8px}@media(max-width:860px){.pc.flip .shot{order:0;border-left:0}.pgrid .pc.flip{grid-template-columns:1fr}}
 .pc:hover .shot svg{transform:scale(1.03)}
 .pc .bd{padding:24px 26px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
 .pc .top{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
@@ -332,7 +332,7 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 .links .cs{background:none;border:0;padding:0 0 1px;font:600 15px Inter,sans-serif;color:var(--acc);border-bottom:1.5px solid var(--acc);cursor:pointer}.links .cs:hover{color:var(--ink);border-color:var(--ink)}.pc .shot{position:relative;cursor:pointer}.pc .shot canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .links a{font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);border-bottom:1.5px solid var(--ink);padding-bottom:1px}
 .links a:hover{color:var(--acc);border-color:var(--acc)}
-.pc.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.pc.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 .pc.wide .shot{aspect-ratio:auto;min-height:100%;border-bottom:0;border-right:1px solid var(--line)}
 .pc.wide .bd{padding:34px 34px;justify-content:center}
 .pc.wide h3{font-size:32px}
@@ -427,6 +427,30 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 .sk li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);flex:none}
 @media(max-width:960px){.skg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.skg{grid-template-columns:1fr}}
+
+/* ===== preview proyek: etalase ===== */
+.pc .shot.sv{position:relative;aspect-ratio:16/10;overflow:hidden;background:radial-gradient(circle,rgba(0,0,0,.09) 1px,transparent 1.6px) 0 0/14px 14px,linear-gradient(150deg,var(--tint),color-mix(in srgb,var(--tint) 82%,#000))}
+.sv.dk{background:radial-gradient(circle,rgba(255,255,255,.08) 1px,transparent 1.6px) 0 0/14px 14px,linear-gradient(150deg,color-mix(in srgb,var(--tint) 85%,#fff),var(--tint))}
+.sv .br{position:absolute;left:7%;top:9%;width:79%;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 26px 44px -20px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.07);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.sv .br-bar{display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;background:#f1f0ec;border-bottom:1px solid rgba(0,0,0,.07)}
+.sv .br-bar i{width:7px;height:7px;border-radius:50%;background:#d3d0c8}
+.sv .br-bar span{margin-left:12px;flex:0 1 auto;min-width:40%;height:15px;border-radius:5px;background:#fff;font:500 9.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#7a766c;display:flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.pc .sv .vw{position:relative;aspect-ratio:800/480;overflow:hidden;background:#f1f0ec}
+.pc .sv .vw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transform:scale(1.04);transition:opacity .8s ease,transform 3.6s linear}
+.pc .sv .vw img.on{opacity:1;transform:none}
+.pc .sv .vw canvas{z-index:2}
+.sv .ph{position:absolute;right:5%;bottom:-9%;width:18.5%;aspect-ratio:9/19;border-radius:18px;background:#111;padding:5px;box-shadow:0 26px 40px -14px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1);transform:rotate(4deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);z-index:2}
+.sv .ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:13px;display:block}
+.pc:hover .sv .br{transform:translateY(-5px)}.pc:hover .sv .ph{transform:rotate(0) translateY(-10px)}
+.sv-dots{position:absolute;left:7%;bottom:5%;display:flex;gap:6px;z-index:3}
+.sv-dots i{width:8px;height:8px;border-radius:3px;background:rgba(0,0,0,.2);cursor:pointer;transition:width .3s,background .3s}
+.sv-dots i.on{width:22px;background:rgba(0,0,0,.75)}
+.sv.dk .sv-dots i{background:rgba(255,255,255,.3)}.sv.dk .sv-dots i.on{background:#fff}
+.sv.full .vw{position:absolute;inset:0;aspect-ratio:auto;background:var(--tint)}
+.sv.full .vw img{object-position:center;object-fit:contain;padding:4% 3% 9%}
+@media(min-width:861px){.pc.wide .shot.sv{aspect-ratio:auto;min-height:330px;min-width:0}}
+@media(max-width:700px){.sv .br-bar{height:18px}.sv .br-bar span{display:none}.sv .ph{border-radius:12px;padding:3px}.sv .ph img{border-radius:9px}}
+@media(prefers-reduced-motion:reduce){.pc .sv .vw img{transition:opacity .3s}}
 /* pegboard */
 .skg.peg{gap:0;padding:30px 26px 40px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(circle,rgba(var(--dotrgb),.22) 2.3px,transparent 2.9px) 13px 13px/26px 26px,var(--card);box-shadow:inset 0 2px 10px rgba(0,0,0,.06)}
 .peg .pz{padding:0 18px;border-left:1px dashed var(--line)}.peg .pz:first-child{border-left:0}
@@ -743,8 +767,19 @@ const PJ=[
 ['senja','Toko WA · Pembuat toko WhatsApp','Toko online','Layanan gratis untuk UMKM membuat toko online sendiri dalam lima menit. Penjual mengisi produk, foto, varian, ongkir, dan promo, lalu mendapat link toko. Pesanan pembeli masuk rapi ke WhatsApp penjual.',['JavaScript','Netlify Functions','Netlify Blobs','WhatsApp API'],'2026',1,'https://senja-roastery.netlify.app',null,['toko-beranda','toko-editor','toko-pengguna']],
 ['lapor','Lapor Jalan','Aplikasi mobile','Aplikasi untuk warga melaporkan jalan berlubang, lampu jalan mati, sampah liar, dan masalah lain di sekitarnya. Laporan disertai foto dan titik lokasi, tampil di peta bersama, dan bisa didukung warga lain supaya cepat ditangani.',['React Native','Expo','TypeScript','Netlify Functions'],'2026',1,'https://lapor-jalan.netlify.app',null,['lapor-beranda','lapor-form','lapor-peta']],
 ['ledgerline','Ledgerline · Ruang Latihan Investasi','Aplikasi web','Papan harga, simulator trading, dan laboratorium investasi untuk belajar tanpa risiko. Harga bergerak otomatis (data simulasi), jadi semua fitur bisa dicoba tanpa uang sungguhan.',['JavaScript','SVG','Monte Carlo','localStorage'],'2026',1,'https://marketsandbox.netlify.app',null,['ledgerline-pasar','ledgerline-portofolio','ledgerline-lab']]];
-$('#pgrid').innerHTML=PJ.map((p,pi)=>`<article class="pc rv wide${pi%2?' flip':''}" data-i="${pi}" data-c="${PCAT[p[0]]||'web'}"><div class="shot"><img src="img/${p[9][0]}.webp" alt="Tampilan ${p[1]}" width="1280" height="768" loading="lazy" decoding="async"></div><div class="bd"><div class="top"><span>${p[2]}</span><span>${p[5]}</span></div><h3>${p[1]}</h3><p>${p[3]}</p><ul class="tags">${p[4].map(t=>`<li>${t}</li>`).join('')}</ul><div class="links"><button type="button" class="cs" data-i="${pi}">Baca studi kasus →</button><a href="${p[7]}" target="_blank" rel="noopener">Coba demo ↗</a></div></div></article>`).join('');
+const PV={klip:{t:'#1c1b21',m:'klip-mobile',dk:1},laku:{t:'#dde8df',m:'laku-mobile'},senja:{t:'#efe0cf',m:'toko-mobile'},lapor:{t:'#26272a',full:1,dk:1},ledgerline:{t:'#efe1b6',m:'ledgerline-mobile'}};
+const hostOf=u=>{try{return new URL(u,location.href).host}catch(_){return ''}};
+const shotHTML=p=>{const v=PV[p[0]]||{t:'#e9e7e1'},imgs=p[9].map((n,k)=>`<img src="img/${n}.webp" alt="${k?'':'Tampilan '+p[1]}" width="1280" height="768" loading="lazy" decoding="async"${k?'':' class="on"'}>`).join(''),
+  dots=p[9].length>1?`<span class="sv-dots" aria-hidden="true">${p[9].map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</span>`:'';
+  return v.full?`<div class="shot sv full${v.dk?' dk':''}" style="--tint:${v.t}"><div class="vw">${imgs}</div>${dots}</div>`
+  :`<div class="shot sv${v.dk?' dk':''}" style="--tint:${v.t}"><div class="br"><div class="br-bar" aria-hidden="true"><i></i><i></i><i></i><span>${hostOf(p[7])}</span></div><div class="vw">${imgs}</div></div>${v.m?`<div class="ph" aria-hidden="true"><img src="img/${v.m}.webp" alt="" loading="lazy" decoding="async"></div>`:''}${dots}</div>`};
+$('#pgrid').innerHTML=PJ.map((p,pi)=>`<article class="pc rv wide${pi%2?' flip':''}" data-i="${pi}" data-c="${PCAT[p[0]]||'web'}">${shotHTML(p)}<div class="bd"><div class="top"><span>${p[2]}</span><span>${p[5]}</span></div><h3>${p[1]}</h3><p>${p[3]}</p><ul class="tags">${p[4].map(t=>`<li>${t}</li>`).join('')}</ul><div class="links"><button type="button" class="cs" data-i="${pi}">Baca studi kasus →</button><a href="${p[7]}" target="_blank" rel="noopener">Coba demo ↗</a></div></div></article>`).join('');
 
+/* project preview slideshow */
+{const go=(sv,k)=>{const im=[...sv.querySelectorAll('.vw img')],d=[...sv.querySelectorAll('.sv-dots i')];if(im.length<2)return;k=(k+im.length)%im.length;im.forEach((e,i)=>e.classList.toggle('on',i===k));d.forEach((e,i)=>e.classList.toggle('on',i===k));sv._k=k;const vw=sv.querySelector('.vw');vw._reset&&vw._reset()};
+  document.querySelectorAll('.pc .sv').forEach(sv=>{sv._k=0;let t=0;const start=()=>{if(still||t)return;t=setInterval(()=>go(sv,sv._k+1),3400)},stop=()=>{clearInterval(t);t=0};
+    new IntersectionObserver(es=>es[0].isIntersecting?start():stop(),{threshold:.35}).observe(sv);
+    sv.addEventListener('click',e=>{const d=e.target.closest('.sv-dots i');if(d){e.stopPropagation();go(sv,[...d.parentNode.children].indexOf(d));stop();start()}})})}
 /* skills */
 const SK=[['Frontend','Antarmuka yang cepat dan rapi.',['React','Next.js','TypeScript','Tailwind CSS']],['Backend','API dan basis data.',['Laravel','Node.js','MySQL','PostgreSQL']],['Mobile','Aplikasi Android dan iOS.',['Flutter','Dart','Firebase']],['Alat kerja','Kolaborasi dan desain.',['Git & GitHub','Figma','Docker','Linux']]];
 $('#skg').classList.add('peg');$('#skg').innerHTML=SK.map((s,i)=>`<div class="pz"><div class="pz-h"><b>${s[0]}</b><span>${s[1]}</span></div><ul>${s[2].map((t,j)=>`<li class="tag" style="--r:${[-2.5,1.8,-1.2,2.6,-1.8][(i+j)%5]}deg;--d:${(i*4+j)*70}ms"><span>${t}</span></li>`).join('')}</ul></div>`).join('');
@@ -900,12 +935,12 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 
 /* ===== project shots assemble from dots ===== */
 if(!still&&matchMedia('(hover:hover)').matches){
-  $$('.pc .shot').forEach(sh=>{const im=sh.querySelector('img');let cv=null,pts=null,raf=0,busy=false;
+  document.querySelectorAll('.pc .shot .vw.led').forEach(sh=>{let cv=null,pts=null,raf=0,busy=false;sh._reset=()=>{if(busy)return;pts=null;if(cv){cv.remove();cv=null}};
     const prep=()=>new Promise(res=>{const w=sh.clientWidth,h=sh.clientHeight;
       const img=new Image();img.onload=()=>{try{const o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d');const sc=Math.max(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;c.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);const d=c.getImageData(0,0,w,h).data;const G=8;pts=[];let ar=0,ag=0,ab=0,an=0;for(let i=0;i<d.length;i+=4*97){ar+=d[i];ag+=d[i+1];ab+=d[i+2];an++}sh._bg=`rgb(${ar/an|0},${ag/an|0},${ab/an|0})`;
         for(let y=G/2;y<h;y+=G)for(let x=G/2;x<w;x+=G){const i=((y|0)*w+(x|0))*4;pts.push({x,y,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`})}
         cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';const D=Math.min(devicePixelRatio||1,2);cv.width=w*D;cv.height=h*D;cv.getContext('2d').setTransform(D,0,0,D,0,0);sh.appendChild(cv)}catch(_){pts=null}res()};
-      img.onerror=()=>res();img.src=im.currentSrc||im.src});
+      img.onerror=()=>res();const im=sh.querySelector('img.on')||sh.querySelector('img');img.src=im.currentSrc||im.src});
     const run=(ex,ey)=>{busy=true;const c=cv.getContext('2d'),w=sh.clientWidth,h=sh.clientHeight,bgc=sh._bg||getComputedStyle(document.body).backgroundColor,t0=performance.now(),G=8;
       const md=Math.hypot(Math.max(ex,w-ex),Math.max(ey,h-ey));pts.forEach(p=>{const dx=p.x-ex,dy=p.y-ey,dd=Math.hypot(dx,dy)||1;p.dl=dd/md*520+Math.random()*60;p.ux=dx/dd;p.uy=dy/dd});
       const fr=now=>{const t=now-t0;c.clearRect(0,0,w,h);const fade=Math.max(0,Math.min(1,(t-700)/360));c.globalAlpha=1-fade;c.fillStyle=bgc;c.fillRect(0,0,w,h);
