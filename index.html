@@ -585,14 +585,23 @@ function build(){const D=Math.min(devicePixelRatio||1,2);W=st.clientWidth;H=st.c
   const y0=(H-fs*(n*cap+(n-1)*lg))/2;lines.forEach((l,i)=>c.fillText(l,0,y0+fs*cap+i*fs*(cap+lg)));
   const d=c.getImageData(0,0,W,H).data,old=P;P=[];
   for(let y=0;y<H;y+=gap)for(let X=0;X<W;X+=gap)if(d[(y*W+X)*4+3]>128){const p=old[P.length];P.push({hx:X,hy:y,x:p?p.x:Math.random()*W,y:p?p.y:-H*.5+Math.random()*H*2,vx:0,vy:0})}
-  if(still)P.forEach(p=>{p.x=p.hx;p.y=p.hy})}
+  PG=gap;PMIN=Math.min(...P.map(p=>p.hy));PMAX=Math.max(...P.map(p=>p.hy));
+  if(still||printT)P.forEach(p=>{p.x=p.hx;p.y=p.hy;p.vx=p.vy=0})}
 let heroOn=false,HPAL=null;window.__heroGo=()=>{heroOn=true};
-window.__heroFrom=pts=>{if(!pts.length||!P.length)return;const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const A=[...pts].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),idx=P.map((_,i)=>i).sort((a,b)=>P[a].hx-P[b].hx||P[a].hy-P[b].hy);
-  idx.forEach((pi,k)=>{const q=A[Math.floor(k*A.length/idx.length)];P[pi].x=q[0]-r.left;P[pi].y=q[1]-r.top;P[pi].vx=P[pi].vy=0})};
+/* nama dicetak printer dot-matrix */
+let printT=0,PG=7,PMIN=0,PMAX=0,lastTick=0;const BR=8,PASS=230;
+window.__heroPrint=()=>{if(still)return;P.forEach(p=>{p.x=p.hx;p.y=p.hy;p.vx=p.vy=0});printT=performance.now()};
 let heroVis=true;new IntersectionObserver(es=>{heroVis=es[0].isIntersecting}).observe(st);
 function frame(){if(!heroVis&&heroOn&&!still){requestAnimationFrame(frame);return}x.clearRect(0,0,W,H);if(!heroOn&&!still){requestAnimationFrame(frame);return}const rr=W<600?55:100;
-  for(const p of P){if(!still){const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<rr*rr){const d=Math.sqrt(d2)||1,f=(rr-d)/rr*5;p.vx+=dx/d*f;p.vy+=dy/d*f}p.vx+=(p.hx-p.x)*.07;p.vy+=(p.hy-p.y)*.07;p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy}
-    const sp=Math.min(1,Math.hypot(p.vx,p.vy)/5);x.fillStyle=HPAL?HPAL(p):sp>.3?'#ff3b1f':INK();x.beginPath();x.arc(p.x,p.y,R,0,6.283);x.fill()}
+  const pt=printT?performance.now()-printT:0,bh=PG*BR,nb=Math.max(1,Math.ceil((PMAX-PMIN+1)/bh));if(printT&&pt>nb*PASS+500)printT=0;
+  for(const p of P){let imp=0;if(printT){const band=Math.floor((p.hy-PMIN)/bh),at=band*PASS+(band%2?(W-p.hx)/W:p.hx/W)*PASS;if(pt<at)continue;imp=Math.max(0,1-(pt-at)/140)}
+    if(!still){const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<rr*rr){const d=Math.sqrt(d2)||1,f=(rr-d)/rr*5;p.vx+=dx/d*f;p.vy+=dy/d*f}p.vx+=(p.hx-p.x)*.07;p.vy+=(p.hy-p.y)*.07;p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy}
+    const sp=Math.min(1,Math.hypot(p.vx,p.vy)/5);x.fillStyle=HPAL?HPAL(p):sp>.3||imp>.35?'#ff3b1f':INK();x.beginPath();x.arc(p.x,p.y,R*(1+imp*.7),0,6.283);x.fill()}
+  if(printT&&pt<nb*PASS+250){const band=Math.min(nb-1,Math.floor(pt/PASS)),f=Math.min(1,(pt-band*PASS)/PASS),done=pt>=nb*PASS,hx=done?W+40:(band%2?W*(1-f):W*f),top=PMIN+band*bh-PG*.8,hh=bh+PG*.6;
+    x.fillStyle=DK()?'rgba(243,243,241,.08)':'rgba(12,12,12,.06)';x.fillRect(0,top+hh/2-1,W,2);
+    x.fillStyle=INK();x.beginPath();x.roundRect?x.roundRect(hx-7,top-4,14,hh+8,4):x.rect(hx-7,top-4,14,hh+8);x.fill();
+    x.fillStyle='#ff3b1f';x.beginPath();x.arc(hx,top+2,2.4,0,6.283);x.fill();
+    const now=performance.now();if(!done&&now-lastTick>34){lastTick=now;if(ACX&&ACX.state==='running')blip(1900+Math.random()*700,.02,'square',.01)}}
   if(!still)requestAnimationFrame(frame)}
 st.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
 st.addEventListener('pointerleave',()=>{mx=my=-1e4});
@@ -713,10 +722,10 @@ const draw=n=>{const t=(n-t0)/1000,ex=exitT?(n-exitT)/1000:0;x.clearRect(0,0,W,H
   if(!exitT){const v=Math.min(vu.length,Math.floor(t/2.5*vu.length));if(v!==lastV){vu.forEach((e,i)=>e.classList.toggle('on',i<v));lastV=v}}
   raf=requestAnimationFrame(draw)};
 const finish=()=>{if(done)return;done=true;vu.forEach(e=>e.classList.add('on'));try{sessionStorage.setItem('intro16','1')}catch(_){}
-  setTimeout(()=>{window.__heroFrom&&window.__heroFrom(LIT.map(l=>[l.x,l.y]));exitT=performance.now();it.classList.add('out');document.body.classList.remove('lock');window.__heroGo&&window.__heroGo()},still?0:380)};
+  setTimeout(()=>{exitT=performance.now();setTimeout(()=>window.__heroPrint&&window.__heroPrint(),240);it.classList.add('out');document.body.classList.remove('lock');window.__heroGo&&window.__heroGo()},still?0:380)};
 $('#skip').onclick=finish;addEventListener('keydown',e=>{if(!done&&(e.key==='Enter'||e.key==='Escape'))finish()});
 let seen=false;try{seen=sessionStorage.getItem('intro16')==='1'}catch(_){}
-if(seen||still){it.classList.add('out','gone');document.body.classList.remove('lock');window.__heroGo&&window.__heroGo()}
+if(seen||still){it.classList.add('out','gone');document.body.classList.remove('lock');window.__heroGo&&window.__heroGo();setTimeout(()=>window.__heroPrint&&window.__heroPrint(),300)}
 else{(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{size();addEventListener('resize',()=>{if(!exitT)size()});
   it.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});it.addEventListener('pointerleave',()=>{mx=my=-999});
   t0=performance.now();raf=requestAnimationFrame(draw);setTimeout(finish,2850)})}
