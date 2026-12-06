@@ -131,13 +131,12 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 </div></header>
 
 <style>
-.hero{position:relative;overflow:hidden;margin-top:-84px;padding:calc(84px + clamp(40px,7vw,90px)) 0 clamp(70px,9vw,120px);background:#09090b;color-scheme:dark;
-  --ink:#f3f3f1;--txt:#c9cacd;--mute:#9a9ca3;--line:rgba(255,255,255,.12);--card:rgba(20,20,22,.7);--chip:#1f2024;--dotrgb:243,243,241}
+.hero{position:relative;overflow:hidden;margin-top:-84px;padding:calc(84px + clamp(40px,7vw,90px)) 0 clamp(70px,9vw,120px);background:var(--bg)}
 .hero>.wrap{position:relative;z-index:1}
 #land{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg0,#fafafa));z-index:0;pointer-events:none;opacity:0}
-.hero .btn{color:#0c0c0c}.hero .btn:hover{color:#fff}.hero .btn.o{color:var(--ink)}.hero .btn.o:hover{color:#0c0c0c;background:var(--ink)}
-.hero .status{backdrop-filter:blur(8px)}.hero .hrow p,.hero .role,.hero .sum{text-shadow:0 0 14px #09090b,0 0 4px #09090b}
+
+.hero .status{backdrop-filter:blur(8px)}.hero .hrow p,.hero .role,.hero .sum{text-shadow:0 0 14px var(--bg),0 0 4px var(--bg)}
 .hero .srow,.hero .hrow{animation:hin 1s cubic-bezier(.2,.8,.2,1) both;animation-play-state:paused}.hero .hrow{animation-delay:.25s}body:not(.lock) .hero .srow,body:not(.lock) .hero .hrow{animation-play-state:running}@keyframes hin{from{opacity:0;transform:translateY(20px)}}
 .srow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.clock{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .status{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:500;color:var(--ink);padding:7px 14px 7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
@@ -518,7 +517,7 @@ let heroOn=false;window.__heroGo=()=>{heroOn=true};
 let heroVis=true;new IntersectionObserver(es=>{heroVis=es[0].isIntersecting}).observe(st);
 function frame(){if(!heroVis&&heroOn&&!still){requestAnimationFrame(frame);return}x.clearRect(0,0,W,H);if(!heroOn&&!still){requestAnimationFrame(frame);return}const rr=W<600?55:100;
   for(const p of P){if(!still){const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<rr*rr){const d=Math.sqrt(d2)||1,f=(rr-d)/rr*5;p.vx+=dx/d*f;p.vy+=dy/d*f}p.vx+=(p.hx-p.x)*.07;p.vy+=(p.hy-p.y)*.07;p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy}
-    const sp=Math.min(1,Math.hypot(p.vx,p.vy)/5);x.fillStyle=sp>.3?'#ff3b1f':'#f3f3f1';x.beginPath();x.arc(p.x,p.y,R,0,6.283);x.fill()}
+    const sp=Math.min(1,Math.hypot(p.vx,p.vy)/5);x.fillStyle=sp>.3?'#ff3b1f':INK();x.beginPath();x.arc(p.x,p.y,R,0,6.283);x.fill()}
   if(!still)requestAnimationFrame(frame)}
 st.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
 st.addEventListener('pointerleave',()=>{mx=my=-1e4});
@@ -590,13 +589,13 @@ const hgt=(a,b)=>{const v=Math.sin(a*.9+b*.5)*.5+Math.sin(a*.37-b*.83)*.35+Math.
 const Z0=1.6,Z1=14,STEP=LOWL?.34:.24,SPX=LOWL?95:64;
 const draw=()=>{if(!vis&&!still){requestAnimationFrame(draw);return}t+=.008;mx+=(tx-mx)*.05;my+=(ty-my)*.05;x.clearRect(0,0,W,H);
   const hz=H*(.56-my*.04),camH=1+my*.25,fx=W*.5,fy=(H*1.08-hz)*Z0/camH,cx=W/2,T=t*1.6+scrollY*.003,dxw=SPX/fx,pan=mx*3;
-  const g=x.createRadialGradient(cx-mx*W*.15,hz,0,cx-mx*W*.15,hz,W*.6);g.addColorStop(0,'rgba(255,59,31,.30)');g.addColorStop(.3,'rgba(255,59,31,.09)');g.addColorStop(1,'rgba(255,59,31,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(cx-mx*W*.15,hz,0,cx-mx*W*.15,hz,W*.6);const dk=DK(),dc=DRGB();g.addColorStop(0,`rgba(255,59,31,${dk?.30:.16})`);g.addColorStop(.3,`rgba(255,59,31,${dk?.09:.05})`);g.addColorStop(1,'rgba(255,59,31,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   const ph=T%STEP;
   for(let z=Z1-ph;z>Z0;z-=STEP){const zw=z+T-ph+ph,fade=Math.min(1,(Z1-z)/3)*Math.min(1,(z-Z0)/.8),half=(W/2+20)*z/fx,c0=Math.ceil((-half+pan)/dxw),c1=Math.floor((half+pan)/dxw);
     const rad=Math.max(.6,1.7*Z0/z),base=.2+.42*(1-(z-Z0)/(Z1-Z0));
     for(let c=c0;c<=c1;c++){const xw=c*dxw,h=hgt(xw,z+T),sx=cx+(xw-pan)*fx/z,sy=hz+(camH-h)*fy/z;if(sy>H+4)continue;
       const pk=h>.62,a=fade*(pk?Math.min(.95,base+.35):base);
-      x.fillStyle=pk?`rgba(255,${Math.max(40,110-(h-.62)*300)|0},50,${a})`:`rgba(243,243,241,${a})`;
+      x.fillStyle=pk?`rgba(255,${Math.max(40,110-(h-.62)*300)|0},50,${a})`:`rgba(${dc},${dk?a:a*.8})`;
       if(rad<1.4)x.fillRect(sx-rad,sy-rad,rad*2,rad*2);else{x.beginPath();x.arc(sx,sy,rad,0,6.283);x.fill()}}}
   if(!still)requestAnimationFrame(draw)};
 requestAnimationFrame(draw);
@@ -769,7 +768,7 @@ function burst(){toast('🎉 Kamu menemukan rahasia! Terima kasih sudah teliti.'
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   document.documentElement.classList.add('cc');const c=$('#cur'),r=$('#curr'),rl=r.querySelector('span');let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y,vis=false;
   addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;x=e.clientX;y=e.clientY;if(!vis){vis=true;rx=x;ry=y;c.classList.remove('hide');r.classList.remove('hide')}
-    const t=e.target;const lb=t.closest&&(t.closest('.pc .shot')?'Lihat':t.closest('.nc')?'Baca':null);const dk=!!(t.closest&&t.closest('#intro,#kontak,.ft,footer,.hero'));
+    const t=e.target;const lb=t.closest&&(t.closest('.pc .shot')?'Lihat':t.closest('.nc')?'Baca':null);const dk=!!(t.closest&&t.closest('#intro,#kontak,.ft,footer'));
     r.classList.toggle('lbl',!!lb);if(lb)rl.textContent=lb;
     r.classList.toggle('link',!lb&&!!(t.closest&&t.closest('a,button,[role=option],li[data-i],select,label')));
     r.classList.toggle('txt',!!(t.closest&&t.closest('input,textarea')));
