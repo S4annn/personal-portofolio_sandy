@@ -180,22 +180,6 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 .split.dotted .sw>span{transform:none!important;opacity:0;transition:opacity .45s ease!important}
 .split.dotted.in .sw>span{opacity:1}
 .hdots{position:absolute;pointer-events:none;z-index:1}
-/* github activity */
-.gh{margin-top:28px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:22px 26px}
-.gh-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.gh-h h3{font:800 22px/1.2 "Inter Tight",sans-serif;letter-spacing:-.02em;color:var(--ink);margin:0}
-.gh-live{font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:var(--acc);display:inline-flex;gap:8px;align-items:center}
-.gh-live i{width:7px;height:7px;background:var(--acc);animation:ledb 1.2s steps(1) infinite}
-.gh-l{list-style:none;margin:14px 0 0;padding:0}
-.gh-l li{display:grid;grid-template-columns:1fr auto;gap:3px 18px;padding:13px 0;border-top:1px dashed var(--line)}
-.gh-l a{font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);text-decoration:none;justify-self:start}
-.gh-l a:hover{color:var(--acc)}
-.gh-l p{grid-column:1;margin:0;font-size:14px;color:var(--mute)}
-.gh-l .when{grid-row:1/3;grid-column:2;align-self:center;font:500 12.5px ui-monospace,monospace;color:var(--mute);text-align:right}
-.gh-l .when.hot{color:var(--acc)}
-.gh-l .lg{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font:500 12.5px Inter,sans-serif;color:var(--mute)}
-.gh-l .lg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lc,#999)}
-.gh-more{display:inline-block;margin-top:8px;font-weight:600;font-size:14px;color:var(--ink)}
 /* before/after */
 .ba{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1280/768;background:#26272a;--p:50%;user-select:none}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -287,7 +271,7 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 <span class="eyebrow">Proyek</span>
 <h2 class="split">Hal-hal yang sudah saya bangun.</h2>
 <p class="lead rv">Proyek yang bisa langsung dicoba dan sudah online.</p>
-<div class="flt" id="flt" role="group" aria-label="Filter proyek"></div><div class="pgrid" id="pgrid"></div><div class="gh rv" id="gh" hidden><div class="gh-h"><h3>Sedang dikerjakan</h3><span class="gh-live"><i></i>LIVE DARI GITHUB</span></div><ol class="gh-l" id="ghl"></ol><a class="gh-more" href="https://github.com/S4annn" target="_blank" rel="noopener">Lihat semua di GitHub ↗</a></div>
+<div class="flt" id="flt" role="group" aria-label="Filter proyek"></div><div class="pgrid" id="pgrid"></div>
 </div></section>
 
 <style>
@@ -941,14 +925,6 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTA
   HPAL=PALS[pal++%PALS.length];P.forEach(p=>{const a=Math.random()*6.283,s=20+Math.random()*45;p.vx+=Math.cos(a)*s;p.vy+=Math.sin(a)*s});
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.09,'triangle',.05),i*90));toast(LANG==='en'?'You typed my name. Hi there!':'Kamu mengetik namaku. Halo juga!');
   if(still)frame();clearTimeout(tm);tm=setTimeout(()=>{HPAL=null;if(still)frame()},9000)})}
-
-/* ===== GitHub activity ===== */
-{const GD={'coba-klip':'AI video clipper: video panjang jadi klip pendek','personal-portofolio_sandy':'Website portofolio yang sedang kamu lihat','lapor-jalan':'Aplikasi warga untuk melaporkan jalan rusak','toko-umkm':'Pembuat toko online dengan checkout WhatsApp','kasir-umkm':'Aplikasi kasir UMKM yang jalan tanpa internet'};const LC={JavaScript:'#f1e05a',TypeScript:'#3178c6',HTML:'#e34c26',CSS:'#663399',Python:'#3572A5',Dart:'#00B4AB',PHP:'#4F5D95',Java:'#b07219'};
-  const ago=iso=>{const m=(Date.now()-new Date(iso))/6e4;if(m<2)return'diperbarui baru saja';if(m<60)return`diperbarui ${m|0} menit lalu`;if(m<1440)return`diperbarui ${m/60|0} jam lalu`;const d=m/1440|0;return d<45?`diperbarui ${d} hari lalu`:`diperbarui ${Math.round(d/30)} bulan lalu`};
-  const render=rs=>{const list=rs.filter(r=>!r.fork).slice(0,4);if(!list.length)return;$('#ghl').innerHTML=list.map(r=>`<li><a href="${r.html_url}" target="_blank" rel="noopener">${r.name}</a><span class="when${Date.now()-new Date(r.pushed_at)<864e5?' hot':''}">${ago(r.pushed_at)}</span><p>${(r.description||GD[r.name]||'').replace(/[<&]/g,'')}${r.language?`<span class="lg" style="--lc:${LC[r.language]||'#999'}">${r.language}</span>`:''}</p></li>`).join('');$('#gh').hidden=false};
-  let cached=null;try{cached=JSON.parse(sessionStorage.getItem('gh')||'null')}catch(_){}
-  if(cached&&Date.now()-cached.t<6e5)render(cached.d);
-  else fetch('https://api.github.com/users/S4annn/repos?sort=pushed&per_page=8',{headers:{accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{try{sessionStorage.setItem('gh',JSON.stringify({t:Date.now(),d}))}catch(_){}render(d)}).catch(()=>{})}
 
 /* ===== before/after slider ===== */
 document.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('.ba input');if(r)r.parentNode.style.setProperty('--p',r.value+'%')});
