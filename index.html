@@ -154,7 +154,7 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 </style>
 <main id="top">
 <section class="hero"><canvas id="land" aria-hidden="true"></canvas><div class="wrap">
-<div class="srow"><span class="status"><i></i>Terbuka untuk magang dan proyek lepas</span><span class="clock" id="clock">Yogyakarta</span></div>
+<div class="srow"><span class="status"><i></i>Terbuka untuk magang dan proyek lepas</span><span class="clock" id="clock"></span></div>
 <div class="stage" id="stage"><h1>Sandy Teuku Pranata</h1><canvas id="dots" aria-hidden="true"></canvas></div>
 <div class="hrow">
 <div><p class="role">Software developer <span>di Yogyakarta.</span></p><p>Mahasiswa Informatika yang membangun aplikasi web dan mobile yang cepat, rapi, dan nyaman dipakai.</p></div>
@@ -180,7 +180,7 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 <div class="mq" aria-label="Teknologi: React, Next.js, TypeScript, Tailwind CSS, Laravel, Node.js, Flutter, Firebase, MySQL, PostgreSQL, Figma, Docker"><div id="mq" aria-hidden="true"></div></div>
 
 <style>
-.flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}.flt button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:500 14px Inter,sans-serif;cursor:pointer;color:var(--txt)}.flt button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.pc.hide{display:none}
+.pc.hide{display:none}.flt button small{opacity:.55;margin-left:4px;font-size:12px}.flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}.flt button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:500 14px Inter,sans-serif;cursor:pointer;color:var(--txt)}.flt button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.pc.hide{display:none}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:24px}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
 .pc:hover{transform:translateY(-4px);box-shadow:0 20px 40px -20px rgba(0,0,0,.18)}
@@ -479,7 +479,7 @@ const EN_D={
 };
 const EN_RX=[
 [/^Tampilan (.+)$/,(m,a)=>`Screenshot of ${a}`],
-[/^Selamat (pagi|siang|sore|malam) dari Yogyakarta · (.+) WIB$/,(m,a,b)=>`Good ${{pagi:'morning',siang:'afternoon',sore:'afternoon',malam:'evening'}[a]} from Yogyakarta · ${b.replace('.',':')} WIB`],
+[/^Selamat (pagi|siang|sore|malam) · (.+) WIB$/,(m,a,b)=>`Good ${{pagi:'morning',siang:'afternoon',sore:'afternoon',malam:'evening'}[a]} · ${b.replace('.',':')} WIB`],
 [/^Studi kasus (\d+)\/(\d+) · contoh$/,(m,a,b)=>`Case study ${a}/${b} · sample`],
 [/^Studi kasus: (.+)$/,(m,a)=>`Case study: ${a}`],
 [/^(·\s)?(\d+) menit baca$/,(m,a,b)=>`${a||''}${b} min read`],
@@ -542,12 +542,13 @@ dash:`<rect width="640" height="400" fill="#141414"/><rect x="30" y="30" width="
 ds:`<rect width="640" height="400" fill="#f6f5f2"/><text x="40" y="76" font-family="Georgia" font-size="54" fill="#0c0c0c">Aa</text>${['#0c0c0c','#ff3b1f','#3d5afe','#5fd39a','#ffe29a'].map((c,i)=>`<rect x="${40+i*62}" y="102" width="50" height="50" rx="10" fill="${c}"/>`).join('')}<rect x="40" y="180" width="118" height="40" rx="10" fill="#0c0c0c"/><rect x="170" y="180" width="118" height="40" rx="10" fill="#fff" stroke="#d9d8d3"/><rect x="40" y="238" width="250" height="44" rx="10" fill="#fff" stroke="#d9d8d3"/><rect x="56" y="256" width="120" height="8" rx="4" fill="#cfcec9"/><rect x="40" y="300" width="54" height="30" rx="15" fill="#0c0c0c"/><circle cx="79" cy="315" r="11" fill="#fff"/><rect x="370" y="100" width="230" height="260" rx="14" fill="#fff" stroke="#e2e1dd"/><rect x="386" y="116" width="198" height="110" rx="8" fill="#ffe1d4"/><rect x="386" y="242" width="140" height="10" rx="5" fill="#0c0c0c"/><rect x="386" y="262" width="170" height="8" rx="4" fill="#cfcec9"/><rect x="386" y="308" width="90" height="32" rx="10" fill="#0c0c0c"/>`,
 tugas:`<rect width="640" height="400" fill="#eef7f1"/>${[0,1,2].map(i=>`<rect x="${40+i*192}" y="40" width="176" height="320" rx="12" fill="#fff"/><rect x="${56+i*192}" y="58" width="${60+i*10}" height="10" rx="5" fill="#0c0c0c"/>${[0,1,2].slice(0,3-i%2).map(j=>`<rect x="${56+i*192}" y="${86+j*76}" width="144" height="62" rx="8" fill="${['#f4f4f4','#ffe1d4','#dff3e6'][(i+j)%3]}"/><rect x="${68+i*192}" y="${100+j*76}" width="90" height="7" rx="3" fill="#9a9a9a"/><rect x="${68+i*192}" y="${114+j*76}" width="60" height="7" rx="3" fill="#c9c9c9"/>`).join('')}`).join('')}`};
 const CAT={'Aplikasi mobile':'mobile','Situs web':'web','Dasbor':'web','Sistem desain':'desain','Aplikasi web':'web'};
+const PCAT={klip:'web ai',laku:'web',senja:'web',lapor:'mobile'};
 const PJ=[
 ['klip','CobaKlip · AI Video Clipper','Aplikasi web (AI)','Studio pemotong video panjang menjadi klip pendek siap unggah. AI memilih momen terbaik dari video YouTube atau file lokal, lalu klip diedit dan diekspor sebagai MP4 dan subtitle .SRT.',['AI (Gemini)','FFmpeg','JavaScript','Netlify + VPS'],'2026',1,'https://coba-klip.vercel.app',null,['klip-beranda','klip-studio','klip-fitur']],
 ['laku','Laku · Kasir UMKM','Aplikasi web (PWA)','Aplikasi kasir untuk usaha kecil yang bisa dipasang di HP dan tetap berjalan tanpa internet. Mencatat penjualan, mengatur stok, mencetak struk, dan menyajikan laporan laba harian.',['JavaScript','IndexedDB','Service Worker','PWA'],'2026',1,'https://laku-kasir.netlify.app','https://github.com/S4annn/kasir-umkm',['laku-kasir','laku-laporan','laku-produk']],
 ['senja','Toko WA · Pembuat toko WhatsApp','Toko online','Layanan gratis untuk UMKM membuat toko online sendiri dalam lima menit. Penjual mengisi produk, foto, varian, ongkir, dan promo, lalu mendapat link toko. Pesanan pembeli masuk rapi ke WhatsApp penjual.',['JavaScript','Netlify Functions','Netlify Blobs','WhatsApp API'],'2026',1,'https://senja-roastery.netlify.app',null,['toko-beranda','toko-editor','toko-pengguna']],
 ['lapor','Lapor Jalan','Aplikasi mobile','Aplikasi untuk warga melaporkan jalan berlubang, lampu jalan mati, sampah liar, dan masalah lain di sekitarnya. Laporan disertai foto dan titik lokasi, tampil di peta bersama, dan bisa didukung warga lain supaya cepat ditangani.',['React Native','Expo','TypeScript','Netlify Functions'],'2026',1,'https://lapor-jalan.netlify.app',null,['lapor-beranda','lapor-form','lapor-peta']]];
-$('#pgrid').innerHTML=PJ.map((p,pi)=>`<article class="pc rv wide${pi%2?' flip':''}" data-i="${pi}"><div class="shot"><img src="img/${p[9][0]}.webp" alt="Tampilan ${p[1]}" width="1280" height="768" loading="lazy" decoding="async"></div><div class="bd"><div class="top"><span>${p[2]}</span><span>${p[5]}</span></div><h3>${p[1]}</h3><p>${p[3]}</p><ul class="tags">${p[4].map(t=>`<li>${t}</li>`).join('')}</ul><div class="links"><button type="button" class="cs" data-i="${pi}">Baca studi kasus →</button><a href="${p[7]}" target="_blank" rel="noopener">Coba demo ↗</a></div></div></article>`).join('');
+$('#pgrid').innerHTML=PJ.map((p,pi)=>`<article class="pc rv wide${pi%2?' flip':''}" data-i="${pi}" data-c="${PCAT[p[0]]||'web'}"><div class="shot"><img src="img/${p[9][0]}.webp" alt="Tampilan ${p[1]}" width="1280" height="768" loading="lazy" decoding="async"></div><div class="bd"><div class="top"><span>${p[2]}</span><span>${p[5]}</span></div><h3>${p[1]}</h3><p>${p[3]}</p><ul class="tags">${p[4].map(t=>`<li>${t}</li>`).join('')}</ul><div class="links"><button type="button" class="cs" data-i="${pi}">Baca studi kasus →</button><a href="${p[7]}" target="_blank" rel="noopener">Coba demo ↗</a></div></div></article>`).join('');
 
 /* skills */
 const SK=[['Frontend','Antarmuka yang cepat dan rapi.',['React','Next.js','TypeScript','Tailwind CSS']],['Backend','API dan basis data.',['Laravel','Node.js','MySQL','PostgreSQL']],['Mobile','Aplikasi Android dan iOS.',['Flutter','Dart','Firebase']],['Alat kerja','Kolaborasi dan desain.',['Git & GitHub','Figma','Docker','Linux']]];
@@ -654,13 +655,13 @@ else{(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{size();ad
 
 
 /* ===== extras ===== */
-const tick=()=>{const d=new Date();$('#clock').textContent='Yogyakarta · '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB'};tick();setInterval(tick,20000);
+const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB'};tick();setInterval(tick,20000);
 const TS=['React','Next.js','TypeScript','Tailwind CSS','Laravel','Node.js','Flutter','Firebase','MySQL','PostgreSQL','Figma','Docker'];
 $('#mq').innerHTML=[...TS,...TS].map(t=>`<span>${t}</span>`).join('');
 $$('.stats b[data-n]').forEach(b=>new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();const n=+b.dataset.n;if(still){b.innerHTML=n+'<em>+</em>';return}const t0=performance.now();const st=now=>{const k=Math.min(1,(now-t0)/1400),e=1-Math.pow(1-k,3);b.innerHTML=Math.round(n*e)+(k===1?'<em>+</em>':'');if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)},{threshold:.6}).observe(b));
-const F=[['semua','Semua'],['web','Web'],['mobile','Mobile'],['desain','Desain']];
-$('#flt').style.display='none';$('#flt').innerHTML=F.map((f,i)=>`<button type="button" data-f="${f[0]}" aria-pressed="${!i}">${f[1]}</button>`).join('');
-$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));const f=b.dataset.f;$$('.pc').forEach(p=>{const show=f==='semua'||p.dataset.c===f;p.classList.toggle('hide',!show);p.classList.toggle('wide',show&&f==='semua'&&p===$('.pc'))})});
+const F=[['semua','Semua'],['web','Web'],['mobile','Mobile'],['ai','AI']].map(f=>[...f,f[0]==='semua'?PJ.length:PJ.filter(p=>(PCAT[p[0]]||'web').split(' ').includes(f[0])).length]).filter(f=>f[2]);
+$('#flt').innerHTML=F.map((f,i)=>`<button type="button" data-f="${f[0]}" aria-pressed="${!i}">${f[1]} <small>${f[2]}</small></button>`).join('');
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));const f=b.dataset.f;$$('.pc').forEach(p=>{const show=f==='semua'||p.dataset.c.split(' ').includes(f);p.classList.toggle('hide',!show)});$$('.pc:not(.hide)').forEach((p,i)=>p.classList.toggle('flip',i%2===1))});
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){$('#proc').classList.add('in');o.disconnect()}},{threshold:.4}).observe($('#proc'));
 let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;const C=['#eee','#ffd2c8','#ff8a70','#ff3b1f'];
 $('#ag').innerHTML=Array.from({length:7*48},(_,i)=>{const v=rnd(),k=v>.9?3:v>.75?2:v>.5?1:0;return `<i style="background:${C[k]};transition-delay:${(i%48)*12}ms"></i>`}).join('');
@@ -687,7 +688,7 @@ $('#cp').addEventListener('click',async()=>{const a=$('#addr').textContent;try{a
 
 /* ===== greeting ===== */
 {const upd=()=>{const d=new Date(),h=+d.toLocaleString('en-US',{hour:'numeric',hour12:false,timeZone:'Asia/Jakarta'});const g=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
-  $('#clock').textContent=`${g} dari Yogyakarta · ${d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})} WIB`};upd();setInterval(upd,20000)}
+  $('#clock').textContent=`${g} · ${d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})} WIB`};upd();setInterval(upd,20000)}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
 /* ===== dot dissolve on project shots ===== */
