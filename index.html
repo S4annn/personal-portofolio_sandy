@@ -288,6 +288,7 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 @media(max-width:700px){.stage{height:min(78vw,320px)}}
 </style>
 <main id="top">
+<div class="rail rail-l" aria-hidden="true"><span class="rl-t">SANDY TEUKU PRANATA</span><i class="rl-led"></i><span class="rl-t rl-c">7.80°S · 110.37°E</span></div><div class="rail rail-r" id="railr"><span class="rr-n" aria-hidden="true"><b id="rrn">01</b>/08</span><span class="rr-l" id="rrl" aria-hidden="true">BERANDA</span><div class="rr-m" id="rrm" aria-hidden="true"></div><nav class="rr-s" id="rrs" aria-label="Lompat ke bagian"></nav></div>
 <section class="hero"><canvas id="land" aria-hidden="true"></canvas><div class="wrap">
 <div class="srow"><a class="led" href="#kontak" aria-label="Status: terbuka untuk magang dan proyek lepas"><span class="led-k"><i></i>ON AIR</span><span class="led-v" aria-hidden="true"><span class="led-t" id="ledT">Terbuka untuk magang</span></span></a><span class="clock" id="clock"></span></div>
 <div class="stage" id="stage"><h1>Sandy Teuku Pranata</h1><canvas id="dots" aria-hidden="true"></canvas></div>
@@ -479,6 +480,27 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 .arc-bar{display:flex;gap:4px;padding:7px 9px;background:#f1f0ec;border-bottom:1px solid rgba(0,0,0,.07)}.arc-bar i{width:6px;height:6px;border-radius:50%;background:#d3d0c8}
 .arc-pv img{display:block;width:100%;aspect-ratio:800/480;object-fit:cover;object-position:top left}
 @media(max-width:860px){.ar{grid-template-columns:48px minmax(0,1fr) auto;gap:14px;padding:18px 4px}.ar-k,.ar-t{display:none}.ar-n b{font-size:18px;white-space:normal}.ar::before{display:none}}
+
+/* ===== rel samping (desktop lebar) ===== */
+.rail{position:fixed;top:50%;z-index:40;display:none;flex-direction:column;align-items:center;gap:16px;transform:translateY(-50%);font:500 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.rail-l{left:30px}.rail-r{right:30px}
+.rl-t{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.rl-c{opacity:.6}
+.rl-led{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:rlb 2.4s steps(1) infinite}
+@keyframes rlb{0%,70%{opacity:1}71%,100%{opacity:.25}}
+.rr-n{font-size:10.5px;letter-spacing:.08em}.rr-n b{color:var(--ink);font-weight:600}
+.rr-l{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;color:var(--ink);font-weight:600;min-height:92px;transition:opacity .2s,filter .2s}
+.rr-l.sw{opacity:0;filter:blur(3px)}
+.rr-m{display:grid;grid-template-columns:4px;gap:4px}
+.rr-m i{width:4px;height:4px;border-radius:50%;background:var(--line);transition:background .25s,box-shadow .25s}
+.rr-m i.on{background:var(--acc);box-shadow:0 0 6px color-mix(in srgb,var(--acc) 70%,transparent)}
+.rr-s{display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+.rr-s a{width:10px;height:10px;border-radius:3px;border:1.5px solid var(--mute);opacity:.55;transition:all .25s;display:block}
+.rr-s a:hover{opacity:1;border-color:var(--ink)}
+.rr-s a.on{background:var(--ink);border-color:var(--ink);opacity:1}
+.rail.dim{opacity:0}
+@media(min-width:1380px){.rail{display:flex}}
+@media(prefers-reduced-motion:reduce){.rl-led{animation:none}}
 /* pegboard */
 .skg.peg{gap:0;padding:30px 26px 40px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(circle,rgba(var(--dotrgb),.22) 2.3px,transparent 2.9px) 13px 13px/26px 26px,var(--card);box-shadow:inset 0 2px 10px rgba(0,0,0,.06)}
 .peg .pz{padding:0 18px;border-left:1px dashed var(--line)}.peg .pz:first-child{border-left:0}
@@ -645,6 +667,7 @@ dialog::backdrop{background:rgba(12,12,12,.5);backdrop-filter:blur(4px)}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const EN_D={
+"Lompat ke bagian":"Jump to section",
 "Pemotong video · AI":"Video clipper · AI","Kasir UMKM · PWA":"Small-business POS · PWA","Pembuat toko WhatsApp":"WhatsApp store builder","Laporan warga · Mobile":"Citizen reports · Mobile","Simulator investasi":"Investing simulator",
 "Arsip":"Archive","Proyek lainnya":"More projects",
 "Papan harga, simulator trading, dan laboratorium investasi untuk belajar tanpa risiko. Harga bergerak otomatis (data simulasi), jadi semua fitur bisa dicoba tanpa uang sungguhan.":"A price board, trading simulator, and investing lab for learning without risk. Prices move on their own (simulated data), so every feature can be tried without real money.","Aplikasi web (data simulasi)":"Web app (simulated data)","Pemula yang ingin belajar investasi biasanya harus langsung memakai uang sungguhan atau membuka aplikasi yang penuh istilah asing. Belum ada tempat aman untuk mencoba beli-jual, melihat risiko, dan salah dulu.":"Beginners who want to learn investing usually have to use real money straight away or open apps full of unfamiliar jargon. There was no safe place to try buying and selling, see the risk, and make mistakes first.","Membuat papan harga dengan angka bergaya papan keberangkatan yang berubah tiap 1,5 detik, dari 11 aset kripto dan emas.":"Built a price board with departure-board style digits that update every 1.5 seconds, covering 11 crypto assets and gold.","Menulis ringkasan otomatis dari data di layar: sentimen, aset terkuat dan terlemah, rentang harga, serta dominasi BTC.":"Wrote an automatic summary from the data on screen: sentiment, strongest and weakest assets, price range, and BTC dominance.","Membangun simulator order dengan stop loss dan take profit, buku kas portofolio, dan hitungan laba-rugi per aset.":"Built an order simulator with stop loss and take profit, a portfolio ledger, and profit and loss per asset.","Menambah laboratorium: uji balik strategi MA-cross dan RSI, simulasi Monte Carlo 800 jalur, VaR, drawdown, dan korelasi.":"Added a lab: backtests for MA-cross and RSI strategies, an 800-path Monte Carlo simulation, VaR, drawdown, and correlation.","Menyiapkan kalkulator (bunga majemuk, DCA, ukuran posisi), halaman belajar, dan palet perintah Ctrl+K.":"Added calculators (compound interest, DCA, position size), a learning page, and a Ctrl+K command palette.","Papan harga hidup":"Live price board","Harga simulasi bergerak tiap 1,5 detik":"Simulated prices move every 1.5 seconds","Simulator order":"Order simulator","Beli-jual dengan stop loss dan take profit":"Buy and sell with stop loss and take profit","Laboratorium risiko":"Risk lab","Backtest, Monte Carlo, VaR, dan korelasi":"Backtest, Monte Carlo, VaR, and correlation","Tanpa akun":"No account","Data tersimpan di peramban, mode IDR/USD, gelap/terang":"Data stays in the browser, IDR/USD, dark/light mode","Semua grafik (garis, candlestick, treemap, gauge, donat) digambar sendiri dengan SVG tanpa pustaka grafik.":"All charts (line, candlestick, treemap, gauge, donut) are drawn by hand in SVG, with no chart library.","Harga memakai random walk dengan faktor pasar bersama dan seed tetap, jadi aset bergerak searah seperti pasar nyata dan hasil Monte Carlo bisa diulang.":"Prices use a random walk with a shared market factor and a fixed seed, so assets move together like a real market and Monte Carlo results are repeatable.","Data sengaja simulasi, bukan harga pasar sungguhan, dan ini ditulis jelas di dalam aplikasi. Bukan saran keuangan.":"The data is deliberately simulated, not real market prices, and the app says so clearly. Not financial advice.",
@@ -820,6 +843,25 @@ $('#pgrid').innerHTML=PJ.map((p,pi)=>[p,pi]).filter(([p])=>FEAT.includes(p[0])).
   document.querySelectorAll('.pc .sv').forEach(sv=>{sv._k=0;let t=0;const start=()=>{if(still||t)return;t=setInterval(()=>go(sv,sv._k+1),3400)},stop=()=>{clearInterval(t);t=0};
     new IntersectionObserver(es=>es[0].isIntersecting?start():stop(),{threshold:.35}).observe(sv);
     sv.addEventListener('click',e=>{const d=e.target.closest('.sv-dots i');if(d){e.stopPropagation();go(sv,[...d.parentNode.children].indexOf(d));stop();start()}})})}
+
+/* side rails */
+{const secs=[document.querySelector('.hero'),...['proyek','proses','tentang','keahlian','pengalaman','catatan','kontak'].map(i=>document.getElementById(i))].filter(Boolean);
+ const NM={id:['Beranda','Proyek','Proses','Tentang','Keahlian','Pengalaman','Catatan','Kontak'],en:['Home','Projects','Process','About','Skills','Experience','Notes','Contact']};
+ const lg=()=>document.documentElement.lang==='en'?'en':'id',N=28,m=$('#rrm'),sn=$('#rrs'),lb=$('#rrl'),nb=$('#rrn'),rails=$$('.rail');
+ m.innerHTML='<i></i>'.repeat(N);const dots=[...m.children];
+ sn.innerHTML=secs.map((s,i)=>`<a href="#${s.id||'top'}" data-k="${i}" aria-label="${NM.id[i]}"></a>`).join('');const sl=[...sn.children];
+ sl[0].addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:still?'auto':'smooth'})});
+ let cur=-1,cl='',tk=0;
+ const upd=()=>{tk=0;const h=document.documentElement,p=h.scrollTop/Math.max(1,h.scrollHeight-innerHeight),lit=Math.round(p*N);
+  dots.forEach((d,i)=>d.classList.toggle('on',i<lit));
+  let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.45)k=i});
+  const L=lg(),t=NM[L][k].toUpperCase();
+  if(k!==cur||t!==cl){const first=cur<0;cur=k;cl=t;sl.forEach((a,i)=>{a.classList.toggle('on',i===k);a.setAttribute('aria-label',NM[L][i])});nb.textContent=String(k+1).padStart(2,'0');
+   if(first||still)lb.textContent=t;else{lb.classList.add('sw');setTimeout(()=>{lb.textContent=t;lb.classList.remove('sw')},180)}}
+  const ft=[...document.querySelectorAll('footer')].filter(f=>f.offsetParent).pop();const hide=ft&&ft.getBoundingClientRect().top<innerHeight*.6;
+  rails.forEach(r=>r.classList.toggle('dim',!!hide))};
+ addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);
+ new MutationObserver(()=>{cl='';upd()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});upd();setTimeout(upd,600)}
 /* skills */
 const SK=[['Frontend','Antarmuka yang cepat dan rapi.',['React','Next.js','TypeScript','Tailwind CSS']],['Backend','API dan basis data.',['Laravel','Node.js','MySQL','PostgreSQL']],['Mobile','Aplikasi Android dan iOS.',['Flutter','Dart','Firebase']],['Alat kerja','Kolaborasi dan desain.',['Git & GitHub','Figma','Docker','Linux']]];
 $('#skg').classList.add('peg');$('#skg').innerHTML=SK.map((s,i)=>`<div class="pz"><div class="pz-h"><b>${s[0]}</b><span>${s[1]}</span></div><ul>${s[2].map((t,j)=>`<li class="tag" style="--r:${[-2.5,1.8,-1.2,2.6,-1.8][(i+j)%5]}deg;--d:${(i*4+j)*70}ms"><span>${t}</span></li>`).join('')}</ul></div>`).join('');
