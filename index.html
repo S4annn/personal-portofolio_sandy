@@ -252,6 +252,16 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 .b-bar{display:grid;grid-template-columns:repeat(34,1fr);gap:1.5px;margin:14px 2px 10px}.b-bar i{aspect-ratio:1;border-radius:50%}.b-bar i.k{background:var(--ink)}
 .b-foot{display:flex;justify-content:space-between;font:700 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--mute);margin:0 2px}
 @media(prefers-reduced-motion:reduce){.badge:hover .pdot{animation:none}}
+
+/* ===== kartu ID 3D + foto terurai jadi titik ===== */
+.b-card{transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.b-card.tilt{transition:transform .12s linear}
+.b-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--sx,50%) var(--sy,0%),rgba(255,255,255,.22),transparent 55%);opacity:0;transition:opacity .4s;mix-blend-mode:soft-light}
+.b-card.tilt::after{opacity:1}
+.b-gl{position:absolute;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s}
+.b-gl.on{opacity:1}
+.b-photo.gl img{opacity:0}
+.b-photo{cursor:crosshair}
 /* before/after */
 .ba{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1280/768;background:#26272a;--p:50%;user-select:none}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -453,6 +463,16 @@ html[data-theme=dark] .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
 @media(max-width:700px){.sv .br-bar{height:18px}.sv .br-bar span{display:none}.sv .ph{border-radius:12px;padding:3px}.sv .ph img{border-radius:9px}}
 @media(prefers-reduced-motion:reduce){.pc .sv .vw img{transition:opacity .3s}}
 
+
+.pc .sv .vw .vw-gl{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0}
+.pc .sv .vw .vw-gl.on{opacity:1}
+.pc .sv .vw.mo img{opacity:0!important;transition:opacity .18s!important}
+.pc .sv .vw.snap img{transition:none!important}
+
+/* papan LED kontak: panel fisik 3D */
+.ct-led.p3{position:relative;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .7s;box-shadow:0 1px 0 #333,0 2px 0 #1d1d1d,0 3px 0 #161616,0 4px 0 #111,0 5px 0 #0c0c0c,0 26px 40px -18px rgba(0,0,0,.6);overflow:hidden}
+.ct-led.p3.tl{transition:transform .1s linear,box-shadow .3s}
+.ct-led.p3::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) var(--gx,45%),transparent calc(var(--gx,45%) + 18%));transition:opacity .4s;opacity:.6}
 /* ===== arsip proyek ===== */
 .arc{margin-top:56px}.arc.hide,.ar.hide{display:none!important}
 .arc-h{display:flex;align-items:baseline;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--ink)}
@@ -839,9 +859,41 @@ $('#pgrid').innerHTML=PJ.map((p,pi)=>[p,pi]).filter(([p])=>FEAT.includes(p[0])).
  $('#arcl').addEventListener('click',e=>{if(e.target.closest('.ar-d'))return;const r=e.target.closest('.ar');if(r)openCS(+r.dataset.i)});}}
 
 /* project preview slideshow */
-{const go=(sv,k)=>{const im=[...sv.querySelectorAll('.vw img')],d=[...sv.querySelectorAll('.sv-dots i')];if(im.length<2)return;k=(k+im.length)%im.length;im.forEach((e,i)=>e.classList.toggle('on',i===k));d.forEach((e,i)=>e.classList.toggle('on',i===k));sv._k=k;const vw=sv.querySelector('.vw');vw._reset&&vw._reset()};
-  document.querySelectorAll('.pc .sv').forEach(sv=>{sv._k=0;let t=0;const start=()=>{if(still||t)return;t=setInterval(()=>go(sv,sv._k+1),3400)},stop=()=>{clearInterval(t);t=0};
-    new IntersectionObserver(es=>es[0].isIntersecting?start():stop(),{threshold:.35}).observe(sv);
+{let tP=null;window.loadThree=()=>tP||(tP=new Promise((res,rej)=>{if(window.THREE)return res(window.THREE);const sc=document.createElement('script');sc.src='js/three.min.js';sc.onload=()=>res(window.THREE);sc.onerror=rej;document.head.appendChild(sc)}));
+ /* dot-morph between screenshots (WebGL); falls back to crossfade */
+ const morph=(vw,A,B,done)=>{const T=window.THREE;if(!T||vw._busy)return false;const w=vw.clientWidth,h=vw.clientHeight;if(!w||!h||!A.naturalWidth||!B.naturalWidth)return false;
+  let M=vw._m;if(!M){const cv=document.createElement('canvas');cv.className='vw-gl';cv.setAttribute('aria-hidden','true');vw.appendChild(cv);let r;try{r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:false,premultipliedAlpha:true})}catch(_){cv.remove();vw._m=-1;return false}
+   M=vw._m={cv,r,scene:new T.Scene(),cam:new T.PerspectiveCamera(32,1,1,5000),U:{t:{value:0},dens:{value:1},cell:{value:3},W:{value:1}},pts:null,key:''}}
+  if(M===-1)return false;
+  const full=vw.closest('.sv').classList.contains('full'),cell=w<300?2.6:3.1,C=Math.round(w/cell),R=Math.round(h/cell);
+  const samp=img=>{const c=document.createElement('canvas');c.width=C;c.height=R;const x=c.getContext('2d',{willReadFrequently:true});const iw=img.naturalWidth,ih=img.naturalHeight;
+   if(full){const pl=C*.03,pt=R*.04,pw=C*.94,phh=R*.87,k=Math.min(pw/iw,phh/ih),dw=iw*k,dh=ih*k;x.drawImage(img,pl+(pw-dw)/2,pt+(phh-dh)/2,dw,dh)}
+   else{const k=Math.max(C/iw,R/ih);x.drawImage(img,0,0,iw*k,ih*k)}return x.getImageData(0,0,C,R).data};
+  const a=samp(A),b=samp(B),n=C*R,pa=new Float32Array(n*3),pb=new Float32Array(n*2),ca=new Float32Array(n*4),cb=new Float32Array(n*4),sd=new Float32Array(n);
+  const perm=new Uint32Array(n);for(let i=0;i<n;i++)perm[i]=i;
+  /* shuffle within local windows so dots travel, but not across the whole screen */
+  
+  for(let i=0;i<n;i++){const cx=i%C,cy=(i/C)|0,j=perm[i],jx=j%C,jy=(j/C)|0;pa[i*3]=(cx+.5)*cell;pa[i*3+1]=-(cy+.5)*cell;pb[i*2]=(jx+.5)*cell;pb[i*2+1]=-(jy+.5)*cell;
+   for(let q=0;q<4;q++){ca[i*4+q]=a[i*4+q]/255;cb[i*4+q]=b[j*4+q]/255}sd[i]=Math.random()}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pa,3));g.setAttribute('pb',new T.BufferAttribute(pb,2));g.setAttribute('ca',new T.BufferAttribute(ca,4));g.setAttribute('cb',new T.BufferAttribute(cb,4));g.setAttribute('seed',new T.BufferAttribute(sd,1));
+  if(!M.mat)M.mat=new T.ShaderMaterial({uniforms:M.U,transparent:true,depthWrite:false,
+   vertexShader:'uniform float t,dens,cell,W;attribute vec2 pb;attribute vec4 ca,cb;attribute float seed;varying vec4 col;varying float sh;void main(){float d=(position.x/W)*.5+seed*.08;float u=clamp((t-d)/.42,0.,1.);float e=u*u*(3.-2.*u);float arc=sin(3.14159*u);vec2 xy=mix(position.xy,pb,e);xy+=arc*vec2(sin(seed*40.+position.y*.05)*5.+6.,cos(seed*31.+position.x*.04)*5.+4.);float z=arc*(70.+seed*110.);col=mix(ca,cb,smoothstep(.35,.65,u));sh=arc;vec4 mv=modelViewMatrix*vec4(xy,z,1.);gl_Position=projectionMatrix*mv;gl_PointSize=dens*cell*(.92-.22*arc)*(1.+z/900.);}',
+   fragmentShader:'varying vec4 col;varying float sh;void main(){vec2 q=gl_PointCoord-.5;float r=length(q);if(r>.5)discard;float a=col.a;vec3 c=col.rgb*(1.+sh*.25);gl_FragColor=vec4(c*a,a);}'});
+  M.mat.premultipliedAlpha=true;
+  if(M.pts){M.scene.remove(M.pts);M.pts.geometry.dispose()}M.pts=new T.Points(g,M.mat);M.pts.frustumCulled=false;M.scene.add(M.pts);
+  const dpr=Math.min(devicePixelRatio||1,2);M.r.setPixelRatio(dpr);M.r.setSize(w,h,false);M.U.dens.value=dpr;M.U.cell.value=cell;M.U.W.value=w;
+  M.cam.aspect=w/h;M.cam.position.set(w/2,-h/2,(h/2)/Math.tan(16*Math.PI/180));M.cam.lookAt(w/2,-h/2,0);M.cam.updateProjectionMatrix();
+  vw._busy=1;M.U.t.value=0;M.r.render(M.scene,M.cam);M.cv.style.opacity=0;M.cv.classList.add('on');let hid=0,ap=0;
+  const t0=performance.now(),dur=1700;const fr=now=>{const t=Math.min(1,(now-t0)/dur);M.U.t.value=t;M.r.render(M.scene,M.cam);M.cv.style.opacity=Math.max(0,Math.min(1,t/.09,(1-t)/.12));
+   if(t>.09&&!hid){hid=1;vw.classList.add('mo')}if(t>.86&&!ap){ap=1;vw.classList.add('snap');done();vw.classList.remove('mo');requestAnimationFrame(()=>vw.classList.remove('snap'))}
+   if(t<1)requestAnimationFrame(fr);else{M.cv.classList.remove('on');M.cv.style.opacity='';vw._busy=0}};requestAnimationFrame(fr);return true};
+ const go=(sv,k)=>{const im=[...sv.querySelectorAll('.vw img')],d=[...sv.querySelectorAll('.sv-dots i')];if(im.length<2)return;k=(k+im.length)%im.length;const vw=sv.querySelector('.vw'),from=im[sv._k]||im[0],to=im[k];
+  if(vw._busy)return;const apply=()=>{im.forEach((e,i)=>e.classList.toggle('on',i===k));vw._reset&&vw._reset()};
+  d.forEach((e,i)=>e.classList.toggle('on',i===k));sv._k=k;
+  if(to.complete&&to.naturalWidth&&from!==to&&!still&&morph(vw,from,to,apply))return;
+  if(!window.THREE&&!still)window.loadThree().catch(()=>{});if(!to.complete)to.loading='eager';apply()};
+  document.querySelectorAll('.pc .sv').forEach(sv=>{sv._k=0;let t=0;const start=()=>{if(still||t)return;t=setInterval(()=>go(sv,sv._k+1),4800)},stop=()=>{clearInterval(t);t=0};
+    new IntersectionObserver(es=>{if(es[0].isIntersecting){sv.querySelectorAll('.vw img').forEach(i=>i.loading='eager');if(!still)window.loadThree().catch(()=>{});start()}else stop()},{threshold:.35}).observe(sv);
     sv.addEventListener('click',e=>{const d=e.target.closest('.sv-dots i');if(d){e.stopPropagation();go(sv,[...d.parentNode.children].indexOf(d));stop();start()}})})}
 
 /* side rails */
@@ -862,6 +914,11 @@ $('#pgrid').innerHTML=PJ.map((p,pi)=>[p,pi]).filter(([p])=>FEAT.includes(p[0])).
   rails.forEach(r=>r.classList.toggle('dim',!!hide))};
  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);
  new MutationObserver(()=>{cl='';upd()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});upd();setTimeout(upd,600)}
+
+/* contact LED board tilt */
+{const b=$('.ct-led');if(b&&!still){b.classList.add('p3');
+ b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;b.classList.add('tl');b.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');b.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg');b.style.setProperty('--gx',(x*100).toFixed(0)+'%')});
+ b.addEventListener('pointerleave',()=>{b.classList.remove('tl');b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')})}}
 /* skills */
 const SK=[['Frontend','Antarmuka yang cepat dan rapi.',['React','Next.js','TypeScript','Tailwind CSS']],['Backend','API dan basis data.',['Laravel','Node.js','MySQL','PostgreSQL']],['Mobile','Aplikasi Android dan iOS.',['Flutter','Dart','Firebase']],['Alat kerja','Kolaborasi dan desain.',['Git & GitHub','Figma','Docker','Linux']]];
 $('#skg').classList.add('peg');$('#skg').innerHTML=SK.map((s,i)=>`<div class="pz"><div class="pz-h"><b>${s[0]}</b><span>${s[1]}</span></div><ul>${s[2].map((t,j)=>`<li class="tag" style="--r:${[-2.5,1.8,-1.2,2.6,-1.8][(i+j)%5]}deg;--d:${(i*4+j)*70}ms"><span>${t}</span></li>`).join('')}</ul></div>`).join('');
@@ -1189,6 +1246,76 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTA
   const up=()=>{if(drag){drag=false;if(Math.abs(a-pa)>4)blip(240,.08,'sine',.05);kick()}};sw.addEventListener('pointerup',up);sw.addEventListener('pointercancel',up);
   sw.addEventListener('pointerenter',e=>{if(!drag&&e.pointerType==='mouse'){v+=Math.max(-1.6,Math.min(1.6,-(e.movementX||0)*.12))||.8;kick()}});
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();setTimeout(()=>{v=2.2;kick()},350)}},{threshold:.35}).observe(bd)}}
+/* ID badge: 3D tilt + photo dissolves into dots (three.js, loaded lazily) */
+{const bd=$('#badge'),card=bd&&bd.querySelector('.b-card'),ph=card&&card.querySelector('.b-photo'),im=ph&&ph.querySelector('img');
+ if(card&&!still){
+  /* tilt */
+  let tr=0,rx=0,ry=0,tx=0,ty=0;const tl=()=>{tr=0;rx+=(tx-rx)*.2;ry+=(ty-ry)*.2;card.style.transform=`perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;if(Math.abs(tx-rx)+Math.abs(ty-ry)>.05)tr=requestAnimationFrame(tl)};
+  card.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;tx=(.5-y)*14;ty=(x-.5)*16;card.classList.add('tilt');card.style.setProperty('--sx',x*100+'%');card.style.setProperty('--sy',y*100+'%');if(!tr)tr=requestAnimationFrame(tl)});
+  card.addEventListener('pointerleave',()=>{tx=ty=0;card.classList.remove('tilt');if(!tr)tr=requestAnimationFrame(tl)});
+  /* dissolve */
+  const load=()=>window.loadThree();
+  const ready=()=>new Promise(r=>{if(im.complete&&im.naturalWidth)r();else im.addEventListener('load',r,{once:true})});
+  const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();im.loading='eager';Promise.all([load(),ready()]).then(mount).catch(()=>{})},{rootMargin:'300px'});io.observe(bd);
+  function mount(){const T=window.THREE;
+   const cv=document.createElement('canvas');cv.className='b-gl';cv.setAttribute('aria-hidden','true');card.appendChild(cv);
+   let renderer;try{renderer=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,premultipliedAlpha:true})}catch(_){cv.remove();return}
+   const IW=im.naturalWidth,IH=im.naturalHeight;
+   /* read pixels */
+   const oc=document.createElement('canvas');oc.width=IW;oc.height=IH;const ox=oc.getContext('2d',{willReadFrequently:true});ox.drawImage(im,0,0);const px=ox.getImageData(0,0,IW,IH).data;
+   const alphaAt=(x,y)=>{x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=IW||y>=IH?0:px[(y*IW+x)*4+3]};
+   const scene=new T.Scene(),FOV=30,cam=new T.PerspectiveCamera(FOV,1,1,6000);
+   const tex=new T.Texture(oc);tex.needsUpdate=true;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;
+   const brush={value:new T.Vector2(-999,-999)},amount={value:0},clock={value:0},dens={value:1},scl={value:1};
+   const U={brush,amount,clock,dens,scl,map:{value:tex}};
+   const field='uniform vec2 brush;uniform float amount,scl;float erosion(vec2 p){float g=.05*sin(dot(p,vec2(.19,.11)))+.035*cos(dot(p,vec2(-.14,.29)))+.02*sin(dot(p,vec2(.61,-.47)));return clamp(.1+distance(p,brush)/(78.*scl)*.62+g,.04,1.6);}';
+   /* solid photo: plane in image-pixel space, y down */
+   const pg=new T.PlaneGeometry(IW,IH);pg.translate(IW/2,-IH/2,0);
+   const solid=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+    vertexShader:'varying vec2 vUv,home;void main(){vUv=uv;home=vec2(position.x,-position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:field+'uniform sampler2D map;varying vec2 vUv,home;void main(){vec4 c=texture2D(map,vUv);float e=erosion(home);if(e<amount)discard;float edge=1.-smoothstep(0.,.07,e-amount);c.rgb=mix(c.rgb,vec3(1.,.23,.12),edge*.55*step(.001,amount));gl_FragColor=vec4(c.rgb*c.a,c.a);}'});
+   solid.premultipliedAlpha=true;
+   const root=new T.Group();scene.add(root);const plane=new T.Mesh(pg,solid);root.add(plane);
+   /* grains from opaque pixels */
+   const step=IW>400?2:1,hs=[],cs=[],sd=[];let seed=917;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+   for(let y=0;y<IH;y+=step)for(let x=0;x<IW;x+=step){const i=(y*IW+x)*4;if(px[i+3]<140)continue;hs.push(x+.5+(rnd()-.5)*step,y+.5+(rnd()-.5)*step);cs.push(px[i]/255,px[i+1]/255,px[i+2]/255);sd.push(rnd())}
+   const N=sd.length,hp=new Float32Array(N*3);for(let i=0;i<N;i++){hp[i*3]=hs[i*2];hp[i*3+1]=-hs[i*2+1];hp[i*3+2]=0}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(hp,3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(cs),3));g.setAttribute('seed',new T.BufferAttribute(new Float32Array(sd),1));
+   const dust=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+    vertexShader:field+'uniform float clock,dens;attribute float seed;attribute vec3 color;varying float al,tn;varying vec3 col;void main(){vec2 h=vec2(position.x,-position.y);float d=erosion(h);float fr=smoothstep(d-.05,d+.16,amount);al=fr*smoothstep(0.,.05,amount);tn=seed;col=color;float sp=seed<.65?.10:(seed<.91?.42:1.05);vec2 aw=normalize(h-brush+vec2(.001));vec3 fl=vec3(sin(h.y*.03+clock*1.4+seed*5.),cos(h.x*.04+clock*1.1+seed*3.),sin(h.x*.02-clock+seed*2.));vec3 off=vec3(aw*60.+fl.xy*34.+vec2(14.,-6.),170.+fl.z*70.)*scl;vec3 p=position+fr*sp*off;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=dens*(1.25+1.5*seed)*(1.+fr*sp*.3);}',
+    fragmentShader:'varying float al,tn;varying vec3 col;void main(){float r=length(gl_PointCoord-.5);if(r>.5||al<.01)discard;vec3 c=col;if(tn>.975)c=vec3(1.,.23,.12);float a=al*(1.-smoothstep(.3,.5,r));gl_FragColor=vec4(c*a,a);}'});
+   dust.premultipliedAlpha=true;
+   const grains=new T.Points(g,dust);grains.frustumCulled=false;grains.visible=false;root.add(grains);
+   /* layout: canvas overhangs the card so grains can fly out of the frame */
+   const PAD=90;let ir={x:0,y:0,w:1,h:1},W=1,H=1;
+   const layout=()=>{const cw=card.offsetWidth,chh=card.offsetHeight;W=cw+PAD*2;H=chh+PAD*2;cv.style.left=-PAD+'px';cv.style.top=-PAD+'px';cv.style.width=W+'px';cv.style.height=H+'px';
+    let ox=0,oy=0,e=im;while(e&&e!==card){ox+=e.offsetLeft;oy+=e.offsetTop;e=e.offsetParent}
+    /* img is transformed translateX(-50%): use its layout box */
+    const bw=im.offsetWidth,bh=im.offsetHeight;ox-=bw/2;const k=Math.min(bw/IW,bh/IH),iw=IW*k,ih=IH*k;ox+=(bw-iw)/2;oy+=bh-ih;ir={x:ox+PAD,y:oy+PAD,w:iw,h:ih};
+    dens.value=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(dens.value);renderer.setSize(W,H,false);
+    cam.aspect=W/H;cam.position.set(W/2,-H/2,(H/2)/Math.tan(FOV*Math.PI/360));cam.lookAt(W/2,-H/2,0);cam.updateProjectionMatrix();
+    scl.value=1/k;root.scale.set(k,k,k);root.position.set(ir.x,-ir.y,0);draw0()};
+   /* scl: erosion/offsets are in image px; convert so effect size is in CSS px */
+   let active=false,raf=0,prev=0,aim=new T.Vector2(-999,-999),hold=0;
+   const sched=()=>{if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)};
+   function draw0(){renderer.render(scene,cam)}
+   function draw(now){raf=0;const dt=Math.min(.06,(now-prev)/1000||.016);prev=now;
+    if(hold&&now>hold){active=false;hold=0}
+    const tgt=active?1:0;brush.value.lerp(aim,1-Math.exp(-16*dt));
+    amount.value+= (tgt-amount.value)*(1-Math.exp(-(tgt?7.5:3.2)*dt));if(!tgt&&amount.value<.002)amount.value=0;
+    clock.value=now/1000;grains.visible=amount.value>0;renderer.render(scene,cam);if(tgt||amount.value>0||hold)sched()}
+   const hit=e=>{const r=im.getBoundingClientRect(),kk=Math.min(r.width/IW,r.height/IH),dw=IW*kk,dh=IH*kk,l=r.left+(r.width-dw)/2,t=r.bottom-dh;const x=(e.clientX-l)/kk,y=(e.clientY-t)/kk;
+    let a=0;for(let dy=-6;dy<=6;dy+=6)for(let dx=-6;dx<=6;dx+=6)a=Math.max(a,alphaAt(x+dx,y+dy));
+    if(a>100){aim.set(x,y);if(!amount.value)brush.value.copy(aim);active=true}else active=false;sched()};
+   ph.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)hit(e)});
+   ph.addEventListener('pointerdown',e=>{hit(e);if(e.pointerType!=='mouse')hold=performance.now()+1300});
+   ph.addEventListener('pointerleave',()=>{if(!hold){active=false;sched()}});
+   addEventListener('blur',()=>{active=false;sched()});
+   new ResizeObserver(layout).observe(card);
+   ph.classList.add('gl');cv.classList.add('on');layout();
+  }
+ }}
+
 
 /* ===== kontak: jam & nomor slip ===== */
 {const c=$('#ctClock');const t=()=>{try{c.textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}).replace('.',':')+' WIB'}catch(_){}};t();setInterval(t,15000);
