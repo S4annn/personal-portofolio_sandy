@@ -627,7 +627,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 max(5vw,20px) 40px;display:flex;
 <label class="ln">EMAIL<input id="qe" name="email" type="email" required autocomplete="email" placeholder="nama@email.com"></label>
 <fieldset class="chips"><legend>KEPERLUAN</legend><label><input type="radio" name="keperluan" value="Tawaran magang" checked><span>Tawaran magang</span></label><label><input type="radio" name="keperluan" value="Proyek lepas"><span>Proyek lepas</span></label><label><input type="radio" name="keperluan" value="Kolaborasi"><span>Kolaborasi</span></label><label><input type="radio" name="keperluan" value="Sekadar menyapa"><span>Sekadar menyapa</span></label></fieldset>
 <label class="ln">PESAN<textarea id="qm" name="pesan" required placeholder="Ceritakan singkat apa yang kamu butuhkan"></textarea></label>
-<div class="slip-f"><button type="submit" id="qb">Kirim pesan →</button><span class="slip-sig">Dibalas langsung oleh Sandy</span></div>
+<div class="slip-f"><button type="submit" id="qb">Siapkan draf email →</button><span class="slip-sig">Dibalas langsung oleh Sandy</span></div>
 <p id="qmsg" role="status"></p>
 <a id="qmail" hidden>Kirim lewat aplikasi email ↗</a>
 <div class="stamp" aria-hidden="true">TERKIRIM</div>
@@ -714,6 +714,8 @@ const EN_D={
 "Terima kasih. Formulir berhasil dikirim.":"Thanks. Your form was submitted.",
 "Pengiriman belum bisa dikonfirmasi. Coba lagi atau buka draf di aplikasi email.":"Delivery could not be confirmed. Try again or open a draft in your email app.",
 "Kirim lewat aplikasi email ↗":"Send through your email app ↗",
+"Siapkan draf email →":"Prepare email draft →",
+"Draf siap. Buka aplikasi email untuk meninjau dan mengirim pesan.":"Your draft is ready. Open your email app to review and send it.",
 "Mengirim…":"Sending…",
 
 "Kunjungi ↗":"Visit ↗","Kunjungi situs ↗":"Visit site ↗","Setor jelantah · Web app":"Used cooking oil drop-off · Web app","Aplikasi setor minyak jelantah: warga membawa minyak goreng bekas ke drop point terdekat seperti warung, bank sampah, atau masjid, lalu poinnya bisa dicairkan ke e-wallet. Pengepul menjemput saat jerigen penuh. Satu aplikasi untuk tiga peran: pengguna, mitra drop point, dan pengepul.":"An app for recycling used cooking oil: people bring it to a nearby drop point such as a corner shop, waste bank, or mosque, then cash out the points to an e-wallet. Collectors pick it up when the jerry can is full. One app for three roles: users, drop-point partners, and collectors.","Peta drop point":"Drop-point map","Tiket QR":"QR ticket","Dompet poin":"Points wallet","3 peran":"3 roles","Aplikasi web":"Web app","Satu rumah atau kos menghasilkan terlalu sedikit jelantah untuk dijemput pengepul, jadi minyak bekas akhirnya dibuang ke wastafel atau selokan. Minyak membeku di pipa dan mencemari air, padahal pengepul membelinya sebagai bahan baku biodiesel.":"A single home or boarding house produces too little used oil for a collector to pick up, so it ends up poured down the sink or drain. It hardens in pipes and pollutes water, even though collectors buy it as biodiesel feedstock.","Membuat peta drop point (warung, bank sampah, masjid, pos RT) yang menampilkan jarak dan isi jerigen tiap titik.":"Built a map of drop points (corner shops, waste banks, mosques, neighbourhood posts) showing the distance and fill level of each jerry can.","Membuat tiket setor dengan kode QR: penjaga menimbang, memindai, lalu poin masuk otomatis sesuai liter dan kebersihan minyak.":"Built drop-off tickets with a QR code: the attendant weighs and scans, then points are added automatically based on litres and oil cleanliness.","Membuat dompet poin yang bisa dicairkan ke e-wallet, pulsa, atau voucher warung, dengan riwayat masuk dan keluar.":"Built a points wallet that cashes out to an e-wallet, phone credit, or shop vouchers, with a full in-and-out history.","Membuat daftar jemput untuk pengepul yang diurutkan dari jerigen paling penuh.":"Built a pickup list for collectors, sorted from the fullest jerry can.","Membagi harga beli per liter secara terbuka untuk penyetor, mitra drop point, dan ongkos jemput.":"Split the per-litre buying price openly between the depositor, the drop-point partner, and pickup costs.","Jarak dan isi jerigen sebelum berangkat":"Distance and fill level before you go","Timbang, pindai, poin masuk otomatis":"Weigh, scan, points added automatically","Cair ke e-wallet, pulsa, atau voucher":"Cash out to e-wallet, credit, or vouchers","Daftar jemput":"Pickup list","Diurutkan dari jerigen paling penuh":"Sorted from the fullest jerry can","Satu aplikasi untuk tiga peran: pengguna, mitra drop point, dan pengepul.":"One app for three roles: users, drop-point partners, and collectors.","Mitra baru ditinjau admin sebelum tampil di peta.":"New partners are reviewed by an admin before they appear on the map.","Kalkulator di halaman depan menghitung perkiraan poin dari jumlah dan ukuran botol.":"A calculator on the homepage estimates points from the number and size of bottles.",
@@ -1089,13 +1091,22 @@ const F=[['semua','Semua'],['web','Web'],['mobile','Mobile'],['ai','AI']].map(f=
 $('#flt').innerHTML=F.map((f,i)=>`<button type="button" data-f="${f[0]}" aria-pressed="${!i}">${f[1]} <small>${f[2]}</small></button>`).join('');
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));const f=b.dataset.f;$$('.pc,.ar').forEach(p=>{const show=f==='semua'||p.dataset.c.split(' ').includes(f);p.classList.toggle('hide',!show)});{const a=$('#arc');a&&a.classList.toggle('hide',!$$('.ar:not(.hide)').length)}$$('.pc:not(.hide)').forEach((p,i)=>p.classList.toggle('flip',i%2===1))});
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){$('#proc').classList.add('in');o.disconnect()}},{threshold:.4}).observe($('#proc'));
-$('#qf').addEventListener('submit',async e=>{
+const contactForm=$('#qf');
+const contactButton=$('#qb');
+const netlifyFormReady=!contactForm.hasAttribute('data-netlify');
+if(netlifyFormReady)contactButton.textContent='Kirim pesan →';
+contactForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  const form=e.currentTarget, button=$('#qb'), message=$('#qmsg'), fallback=$('#qmail');
+  const form=e.currentTarget, button=contactButton, message=$('#qmsg'), fallback=$('#qmail');
   const data=new FormData(form);
   const subject=[data.get('keperluan'),data.get('nama').trim()].filter(Boolean).join(' · ');
   const body=data.get('pesan').trim()+'\n\n'+data.get('email').trim();
   fallback.href=$('#addr').getAttribute('href')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  if(!netlifyFormReady){
+    fallback.hidden=false;
+    message.textContent='Draf siap. Buka aplikasi email untuk meninjau dan mengirim pesan.';
+    return;
+  }
   fallback.hidden=true;
   form.classList.remove('sent');
   button.disabled=true;
